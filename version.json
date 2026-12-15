@@ -1,6 +1,8 @@
 {
- "version": "2026-12-08 23:30",
+ "version": "2026-12-15 20:30",
  "nouveautes": [
-  "Jeu plus stable : la mémoire ne grossit plus au fil des parties (fuite d'écouteurs corrigée)"
+  "Décors HD : éclairage, profondeur atmosphérique et travelling cinématographique améliorés",
+  "Interface et mécaniques de jeu conservées",
+  "Cache hors ligne actualisé pour charger la nouvelle version"
  ]
 }
