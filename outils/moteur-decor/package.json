@@ -1,0 +1,14 @@
+{
+  "name": "fort-enigma-moteur-decor",
+  "private": true,
+  "description": "Moteur de décor PixiJS de Fort Énigma",
+  "scripts": {
+    "build": "esbuild decor.mjs --bundle --minify --format=iife --target=es2019 --legal-comments=none --outfile=../../decor-moteur.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "dependencies": {
+    "pixi.js": "^8.23.0"
+  }
+}

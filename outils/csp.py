@@ -31,7 +31,9 @@ def empreintes(octets):
 
 
 def avec_scripts(csp, liste):
-    return re.sub(r"script-src [^;]*", "script-src " + " ".join(liste), csp, count=1)
+    # 'self' : autorise les scripts du site lui-même (decor-moteur.js, PixiJS),
+    # jamais ceux d'un autre domaine ; les scripts en ligne restent signés.
+    return re.sub(r"script-src [^;]*", "script-src 'self' " + " ".join(liste), csp, count=1)
 
 
 def main():

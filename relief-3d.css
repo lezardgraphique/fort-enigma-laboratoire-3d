@@ -134,10 +134,11 @@
   to   { transform: translate3d(3%, -2%, 0); }
 }
 
-/* ---------- Caméra 2,5D (script p25 en fin d'index.html) ----------
-   Quand la toile WebGL affiche le décor, l'ancien travelling CSS de la
-   couche cachée dessous est arrêté : rien n'est calculé deux fois. */
-html.p25-actif .ff-couche.ff-vu {
+/* ---------- Moteur de décor PixiJS (decor-moteur.js) ----------
+   Quand PixiJS affiche le décor, l'ancien travelling CSS de la couche
+   cachée dessous et la brume CSS sont arrêtés : rien n'est calculé deux fois. */
+html.decor-actif #ff-voile::after { display: none !important; }
+html.decor-actif .ff-couche.ff-vu {
   animation: none !important;
   transform: none !important;
   will-change: auto !important;

@@ -18,6 +18,11 @@ La branche de laboratoire conserve les mécaniques et l'interface du jeu tout en
 
 Les changements visuels sont isolés de la version principale. Le cache hors ligne est versionné séparément pour que les aperçus de la branche puissent récupérer les mises à jour.
 
+### Moteur de décor (PixiJS v8)
+
+Le décor de fond est rendu par `decor-moteur.js`, construit à partir de `outils/moteur-decor/decor.mjs` (`cd outils/moteur-decor && npm install && npm run build`). Il redessine le décor HD de FortFond dans une seule passe WebGL : caméra 2,5D grâce aux cartes `decors/profondeur/`, lanternes qui vacillent grâce aux cartes `decors/lumieres/`, brume et lucioles. Les objets HTML du décor (grande roue, sapin, étals, doublons) suivent la profondeur de leur emplacement et restent cliquables. Le moteur n'est téléchargé qu'après l'affichage du jeu, jamais en mode économe ni si les animations sont réduites, et il s'éteint seul si l'appareil passe sous ~36 images/s. Les cartes se régénèrent avec `outils/profondeur.py` et `outils/lumieres.py` ; l'étalonnage des décors avec `outils/etalonner.py`.
+
+
 ---
 
 ## Démarrer

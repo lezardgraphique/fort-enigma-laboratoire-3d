@@ -1,9 +1,8 @@
 {
- "version": "2026-12-15 23:30",
+ "version": "2026-12-16 00:30",
  "nouveautes": [
-  "Caméra 2,5D façon Blender : les décors prennent du relief (premier plan, marché, château et ciel bougent à des profondeurs différentes)",
-  "Sur PC la caméra suit la souris, sur mobile elle dérive doucement",
-  "Coupure automatique sur les appareils trop justes, et en mode économe",
-  "Décors retravaillés en style fantasy semi-réaliste : matière, lumière des lanternes et profondeur"
+  "Nouveau moteur de décor (PixiJS) : relief 2,5D, lanternes qui vacillent, brume et lucioles",
+  "Les objets du décor suivent la profondeur de la scène",
+  "Coupure automatique sur les appareils trop justes, et en mode économe"
  ]
 }
