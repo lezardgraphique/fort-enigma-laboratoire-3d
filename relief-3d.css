@@ -320,3 +320,164 @@ html body {
 @media (prefers-reduced-motion: reduce) {
   #scene::before { transition: none !important; }
 }
+
+
+/* ==========================================================
+   ÉTAPE 3 — décor semi-réaliste : étalonnage, atmosphère,
+   profondeur des plans et lumière volumétrique.
+   Cible les fonds HD réellement utilisés par FortFond :
+   .ff-couche + le voile d'ambiance placé au-dessus.
+   ========================================================== */
+
+/* Étalonnage de l'illustration de fond : noirs plus riches,
+   hautes lumières préservées et couleurs moins « dessin animé ». */
+.ff-couche {
+  filter: saturate(1.14) contrast(1.12) brightness(.91);
+  transform-origin: 50% 54%;
+  backface-visibility: hidden;
+}
+.ff-couche.ff-vu {
+  filter: saturate(1.17) contrast(1.13) brightness(.94);
+}
+
+/* Voile cinématographique placé entre l'image et l'interface. */
+#ff-voile {
+  z-index: 2 !important;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    linear-gradient(180deg,
+      rgba(9, 12, 22, .10) 0%,
+      rgba(12, 15, 24, .02) 28%,
+      rgba(8, 11, 19, .10) 54%,
+      rgba(6, 8, 14, .42) 100%),
+    radial-gradient(ellipse 78% 60% at 50% 38%,
+      transparent 42%, rgba(5, 7, 13, .40) 100%);
+}
+
+/* Halo d'horizon : donne une source lumineuse cohérente au décor,
+   comme une lumière de fin de journée derrière les remparts. */
+#ff-voile::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 42% 23% at 50% 40%,
+      rgba(255, 190, 116, .23), transparent 72%),
+    radial-gradient(ellipse 32% 18% at 17% 48%,
+      rgba(112, 157, 190, .12), transparent 74%),
+    radial-gradient(ellipse 34% 20% at 84% 47%,
+      rgba(194, 119, 78, .13), transparent 74%),
+    linear-gradient(112deg,
+      transparent 28%, rgba(255, 210, 145, .055) 47%,
+      transparent 61%);
+  mix-blend-mode: screen;
+  opacity: .88;
+  animation: fe-horizon-breath 22s ease-in-out infinite alternate;
+}
+
+/* Brume en plusieurs nappes : le fond paraît reculer derrière l'interface.
+   Mouvement très lent, sans particules ni surcharge JavaScript. */
+#ff-voile::after {
+  content: "";
+  position: absolute;
+  inset: 20% -18% -8%;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 58% 17% at 18% 55%,
+      rgba(177, 190, 199, .13), transparent 72%),
+    radial-gradient(ellipse 52% 15% at 76% 48%,
+      rgba(199, 177, 151, .12), transparent 74%),
+    radial-gradient(ellipse 76% 19% at 50% 78%,
+      rgba(166, 177, 190, .10), transparent 76%),
+    linear-gradient(180deg,
+      transparent 0 42%, rgba(180, 185, 193, .055) 61%,
+      transparent 82%);
+  filter: blur(13px);
+  opacity: .72;
+  transform: translate3d(-1.5%, 0, 0) scale(1.03);
+  animation: fe-mist-drift 34s ease-in-out infinite alternate;
+}
+
+@keyframes fe-horizon-breath {
+  from { opacity: .66; transform: scale(1) translateX(-.5%); }
+  to   { opacity: .96; transform: scale(1.045) translateX(.7%); }
+}
+@keyframes fe-mist-drift {
+  from { transform: translate3d(-2%, 0, 0) scale(1.02); }
+  to   { transform: translate3d(2%, -1.2%, 0) scale(1.07); }
+}
+
+/* Les fonds d'accueil gardent leur identité jour/soir/nuit :
+   seule la température de lumière évolue, sans imposer une teinte uniforme. */
+body[data-timephase="jour"] #ff-voile::before {
+  background:
+    radial-gradient(ellipse 44% 24% at 50% 38%, rgba(255, 218, 164, .20), transparent 72%),
+    linear-gradient(112deg, transparent 30%, rgba(255, 230, 190, .045) 50%, transparent 65%);
+}
+body[data-timephase="soir"] #ff-voile::before {
+  background:
+    radial-gradient(ellipse 46% 25% at 50% 42%, rgba(255, 154, 91, .25), transparent 72%),
+    radial-gradient(ellipse 30% 18% at 18% 48%, rgba(106, 133, 178, .12), transparent 74%),
+    linear-gradient(112deg, transparent 30%, rgba(255, 190, 123, .065) 50%, transparent 65%);
+}
+body[data-timephase="nuit"] #ff-voile::before {
+  background:
+    radial-gradient(ellipse 43% 23% at 50% 38%, rgba(139, 165, 211, .15), transparent 72%),
+    radial-gradient(ellipse 30% 18% at 78% 45%, rgba(95, 119, 170, .11), transparent 74%),
+    linear-gradient(112deg, transparent 30%, rgba(185, 205, 235, .045) 50%, transparent 65%);
+}
+
+/* Les univers spéciaux conservent leur palette propre : la brume se teinte
+   légèrement selon l'univers actif, sans altérer les images sources. */
+body[data-universe="atlantide"] #ff-voile::after,
+body[data-universe="jungle"] #ff-voile::after {
+  background:
+    radial-gradient(ellipse 60% 20% at 20% 58%, rgba(77, 185, 183, .16), transparent 72%),
+    radial-gradient(ellipse 58% 18% at 78% 48%, rgba(80, 145, 178, .14), transparent 74%);
+}
+body[data-universe="nordique"] #ff-voile::after,
+body[data-universe="nocturne"] #ff-voile::after {
+  background:
+    radial-gradient(ellipse 58% 18% at 22% 55%, rgba(145, 183, 222, .17), transparent 72%),
+    radial-gradient(ellipse 60% 17% at 78% 48%, rgba(121, 145, 195, .14), transparent 74%);
+}
+body[data-universe="manoir"] #ff-voile::after,
+body[data-universe="crypte"] #ff-voile::after {
+  background:
+    radial-gradient(ellipse 58% 18% at 22% 55%, rgba(151, 119, 173, .14), transparent 72%),
+    radial-gradient(ellipse 60% 17% at 78% 48%, rgba(110, 93, 150, .13), transparent 74%);
+}
+
+/* Les salles gardent le décor visible : les halos restent derrière le panneau. */
+#fp-porte {
+  filter: drop-shadow(0 0 18px rgba(0,0,0,.12));
+}
+
+/* Sur mobile, effets plus légers pour préserver la fluidité. */
+@media (max-width: 700px) {
+  .ff-couche,
+  .ff-couche.ff-vu {
+    filter: saturate(1.10) contrast(1.075) brightness(.96);
+  }
+  #ff-voile::after {
+    filter: blur(9px);
+    opacity: .52;
+    animation-duration: 44s;
+  }
+  #ff-voile::before {
+    animation-duration: 30s;
+  }
+}
+
+/* Accessibilité : arrêt des mouvements d'ambiance si demandé par le système. */
+@media (prefers-reduced-motion: reduce) {
+  #ff-voile::before,
+  #ff-voile::after {
+    animation: none !important;
+    transform: none !important;
+  }
+}
