@@ -155,3 +155,168 @@ html body {
 @media (prefers-reduced-motion: reduce) {
   #app *, #scene * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* ==========================================================
+   ÉTAPE 2 — profondeur cinématographique et matières fantasy
+   Renforce l'atmosphère sans toucher au HTML, aux dimensions
+   ni aux interactions du jeu.
+   ========================================================== */
+
+:root {
+  --fe-gold-hot: #f1cf83;
+  --fe-gold-soft: rgba(241, 207, 131, .24);
+  --fe-stone-deep: #171923;
+  --fe-ember: #e58b48;
+}
+
+/* Le décor gagne en densité : noirs plus profonds, lumières plus chaudes,
+   relief des silhouettes et séparation plus nette des plans. */
+#scene {
+  filter: saturate(1.13) contrast(1.075);
+  background-color: #11131c;
+}
+#scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(13, 14, 24, .12) 0%, transparent 24%, transparent 62%, rgba(10, 11, 18, .38) 100%),
+    radial-gradient(ellipse at 50% 42%, transparent 28%, rgba(8, 10, 18, .34) 100%),
+    radial-gradient(ellipse at 50% 12%, rgba(242, 174, 104, .12), transparent 48%);
+  mix-blend-mode: multiply;
+}
+
+/* Silhouettes du décor : contours et ombres plus cinématographiques. */
+#scene .layer,
+#scene .celestial,
+#scene .stone-bridge,
+#scene #globalCastleBg,
+#scene .castle-illustration {
+  filter: saturate(1.12) contrast(1.09) drop-shadow(0 7px 8px rgba(0, 0, 0, .24));
+}
+
+/* Lumière des lanternes et torches : halo chaud à plusieurs profondeurs. */
+#scene .torch-light,
+#scene .lantern-glow,
+#scene .light-glow {
+  filter: brightness(1.18) saturate(1.2);
+  box-shadow:
+    0 0 8px 3px rgba(255, 190, 103, .56),
+    0 0 22px 9px rgba(255, 137, 54, .28),
+    0 0 46px 16px rgba(255, 111, 38, .12);
+}
+
+/* Panneau central : matière ardoise, veinage discret et lumière rasante.
+   Les couches restent des fonds CSS légers, sans image distante. */
+#app > .frame,
+#app .frame-scroll {
+  background-color: #191923;
+  background-image:
+    radial-gradient(ellipse at 50% -8%, rgba(244, 194, 112, .19), transparent 47%),
+    radial-gradient(ellipse at 0% 50%, rgba(111, 133, 154, .075), transparent 42%),
+    radial-gradient(ellipse at 100% 82%, rgba(180, 103, 55, .08), transparent 38%),
+    repeating-linear-gradient(117deg, rgba(255,255,255,.012) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(17deg, rgba(0,0,0,.025) 0 1px, transparent 1px 9px),
+    linear-gradient(145deg, #292833 0%, #1c1c27 46%, #11131d 100%);
+  border-color: rgba(220, 183, 111, .7);
+  box-shadow:
+    0 24px 60px rgba(0,0,0,.56),
+    0 0 0 1px rgba(255, 229, 174, .08),
+    0 0 34px rgba(196, 143, 75, .10),
+    inset 0 1px 0 rgba(255, 245, 220, .22),
+    inset 0 0 0 2px rgba(0,0,0,.22),
+    inset 0 -28px 46px rgba(0,0,0,.28);
+}
+
+/* Cartes et panneaux secondaires : bords taillés, surface minérale. */
+#app .card,
+#app .card-parchment,
+#app .challenge-card,
+#app .result-card,
+#app .choice-card,
+#app .carte-col:not(.locked):not(.grande),
+#app .panel,
+#app .modal-content,
+#app .menu-panel {
+  background-color: rgba(27, 27, 39, .94);
+  background-image:
+    linear-gradient(135deg, rgba(255, 239, 202, .075), transparent 34%),
+    repeating-linear-gradient(132deg, rgba(255,255,255,.012) 0 1px, transparent 1px 8px),
+    linear-gradient(180deg, rgba(49, 45, 54, .28), rgba(11, 13, 21, .22));
+  border-color: rgba(204, 165, 99, .56);
+  box-shadow:
+    0 12px 26px rgba(0,0,0,.34),
+    0 2px 0 rgba(255, 232, 183, .08) inset,
+    0 0 0 1px rgba(0,0,0,.28),
+    inset 0 -12px 22px rgba(0,0,0,.16);
+}
+
+/* Titres : or ancien plus lumineux, sans augmenter leur taille. */
+#app h1,
+#app .title-xl {
+  color: #f4dda9;
+  text-shadow:
+    0 1px 0 rgba(255,248,222,.48),
+    0 2px 0 rgba(128,87,43,.85),
+    0 4px 0 rgba(55,37,29,.72),
+    0 9px 22px rgba(0,0,0,.62),
+    0 0 30px rgba(245,190,103,.24);
+}
+#app h2,
+#app h3 {
+  text-shadow:
+    0 1px 0 rgba(255,242,209,.25),
+    0 3px 8px rgba(0,0,0,.62),
+    0 0 16px rgba(228,174,99,.13);
+}
+
+/* Or et bronze : liserés plus fins, reflets plus crédibles. */
+#app .btn-gold,
+#app button.btn-gold,
+#app #goSolo,
+#app .btn-primary {
+  border-color: rgba(246, 211, 137, .96);
+  box-shadow:
+    0 7px 18px rgba(0,0,0,.42),
+    0 0 0 1px rgba(255,226,164,.18),
+    0 0 20px rgba(230,161,75,.18),
+    inset 0 2px 0 rgba(255,246,218,.42),
+    inset 0 -3px 0 rgba(93,39,26,.42);
+}
+
+/* Les boutons secondaires évoquent le bronze poli plutôt que le plastique. */
+#app button:not(.plain):not(.btn-primary):not(.btn-gold),
+#app .btn:not(.btn-primary):not(.btn-gold) {
+  border-color: rgba(187, 151, 94, .64);
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.09), transparent 48%),
+    linear-gradient(145deg, rgba(65,57,57,.48), rgba(21,22,32,.72));
+}
+
+/* Focus clavier bien visible et cohérent avec la palette. */
+#app button:focus-visible,
+#app a:focus-visible,
+#app [role="button"]:focus-visible {
+  outline: 2px solid var(--fe-gold-hot);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(241,207,131,.18);
+}
+
+/* Petits écrans : conserver la lisibilité et éviter les filtres coûteux. */
+@media (max-width: 700px) {
+  #scene {
+    filter: saturate(1.09) contrast(1.055);
+  }
+  #scene::before {
+    background:
+      linear-gradient(180deg, rgba(13,14,24,.08), transparent 30%, rgba(10,11,18,.28)),
+      radial-gradient(ellipse at 50% 40%, transparent 34%, rgba(8,10,18,.28) 100%);
+    mix-blend-mode: normal;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #scene::before { transition: none !important; }
+}
