@@ -590,3 +590,133 @@ body[data-timephase="nuit"] #ff-voile::before {
     transform: none !important;
   }
 }
+
+
+
+/* ==========================================================
+   ÉTAPE 5 — finition multi-écrans et stabilité du décor
+   Unifie les mouvements de caméra, protège les zones utiles
+   et évite les conflits d'animations entre les étapes 2 à 4.
+   ========================================================== */
+
+/* Une seule animation pilote désormais le travelling du fond :
+   évite que les keyframes de FortFond et du laboratoire se
+   remplacent mutuellement selon l'ordre de chargement. */
+.ff-couche.ff-vu {
+  animation: fe-camera-dolly 58s cubic-bezier(.42, 0, .58, 1) infinite alternate !important;
+  will-change: transform;
+}
+@keyframes fe-camera-dolly {
+  0% {
+    transform: scale(1.015) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.075) translate3d(-.65%, -.45%, 0);
+  }
+}
+
+/* Le décor reste plein écran, mais son point d'intérêt est légèrement
+   remonté pour mieux dégager le premier plan et les panneaux de jeu. */
+.ff-couche {
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  background-position: 50% 43% !important;
+}
+html.fp-dedans .ff-couche {
+  background-position: 50% 46% !important;
+}
+
+/* La porte graphique doit rester nette au redimensionnement et ne jamais
+   intercepter les gestes de jeu. Le dessin SVG reste vectoriel. */
+#fp-porte {
+  pointer-events: none !important;
+  background-repeat: no-repeat !important;
+  background-position: center top !important;
+  background-size: 100% 100% !important;
+}
+
+/* Contraste adaptatif : on garde une zone centrale plus claire pour le
+   décor, tout en renforçant les bords derrière les panneaux flottants. */
+#ff-voile {
+  background:
+    linear-gradient(180deg,
+      rgba(5, 8, 16, .08) 0%,
+      rgba(5, 8, 16, .015) 30%,
+      rgba(5, 8, 16, .08) 62%,
+      rgba(4, 6, 12, .42) 100%),
+    linear-gradient(90deg,
+      rgba(4, 6, 12, .19), transparent 19%,
+      transparent 81%, rgba(4, 6, 12, .19)),
+    radial-gradient(ellipse 76% 65% at 50% 40%,
+      transparent 45%, rgba(3, 5, 10, .28) 100%);
+}
+
+/* Paysage mobile : cadrage plus horizontal, sans zoom animé gourmand.
+   Portrait : le centre reste dégagé pour la carte principale. */
+@media (max-width: 900px) and (orientation: landscape) {
+  .ff-couche,
+  .ff-couche.ff-vu {
+    background-position: 50% 48% !important;
+    filter: saturate(1.08) contrast(1.06) brightness(1) !important;
+    animation: none !important;
+    transform: scale(1.025) !important;
+  }
+  #ff-voile {
+    background:
+      linear-gradient(180deg,
+        rgba(4, 7, 14, .12), transparent 34%,
+        rgba(4, 7, 14, .30) 100%),
+      linear-gradient(90deg,
+        rgba(4, 7, 14, .20), transparent 22%,
+        transparent 78%, rgba(4, 7, 14, .20));
+  }
+  #fp-porte {
+    opacity: .76;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .ff-couche,
+  .ff-couche.ff-vu {
+    background-position: 50% 44% !important;
+    filter: saturate(1.08) contrast(1.055) brightness(1.015) !important;
+    animation: none !important;
+    transform: none !important;
+  }
+  #ff-voile::before {
+    animation: none !important;
+    opacity: .58;
+  }
+  #ff-voile::after {
+    opacity: .34;
+  }
+  #fp-porte {
+    opacity: .62;
+  }
+}
+
+/* Appareils en mode économe : image stable, aucune couche de flou
+   animée. Les changements de salle gardent leur fondu d'opacité. */
+html.ios-ancien .ff-couche.ff-vu,
+html.ios-allege .ff-couche.ff-vu,
+html.fp-calme .ff-couche.ff-vu {
+  animation: none !important;
+  will-change: auto !important;
+}
+html.ios-ancien #ff-voile::before,
+html.ios-ancien #ff-voile::after,
+html.ios-allege #ff-voile::before,
+html.ios-allege #ff-voile::after {
+  animation: none !important;
+  filter: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ff-couche,
+  .ff-couche.ff-vu,
+  #fp-porte,
+  #ff-voile::before,
+  #ff-voile::after {
+    animation: none !important;
+    transition-duration: .01ms !important;
+    transform: none !important;
+  }
+}
