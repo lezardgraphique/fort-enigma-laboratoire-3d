@@ -1,0 +1,64 @@
+/* Fort Énigma — finition relief 3D (branche laboratoire uniquement)
+   Couche additive : ne change ni la structure, ni les couleurs, ni les dimensions des écrans. */
+:root {
+  --fe-relief-shadow: 0 9px 22px rgba(0, 0, 0, .28);
+  --fe-relief-highlight: rgba(255, 255, 255, .13);
+}
+
+/* Les cartes conservent leur géométrie ; leur profondeur se révèle au survol. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .frame-scroll .card,
+  .frame-scroll .card-parchment,
+  .frame-scroll .challenge-card,
+  .frame-scroll .result-card,
+  .frame-scroll .choice-card,
+  .frame-scroll .carte-col:not(.locked):not(.grande) {
+    transition:
+      transform 220ms cubic-bezier(.2, .7, .25, 1),
+      box-shadow 220ms ease,
+      border-color 220ms ease,
+      filter 220ms ease;
+    transform-style: preserve-3d;
+  }
+
+  .frame-scroll .card:hover,
+  .frame-scroll .card-parchment:hover,
+  .frame-scroll .challenge-card:hover,
+  .frame-scroll .result-card:hover,
+  .frame-scroll .choice-card:hover,
+  .frame-scroll .carte-col:not(.locked):not(.grande):hover {
+    transform: translate3d(0, -2px, 5px);
+    box-shadow: var(--fe-relief-shadow), inset 0 1px 0 var(--fe-relief-highlight);
+    filter: brightness(1.035);
+  }
+
+  .frame-scroll .btn:hover,
+  .frame-scroll button.btn:hover,
+  .frame-scroll .btn-gold:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+  }
+}
+
+/* Pression tactile : retour visuel bref, sans animation permanente. */
+.frame-scroll .btn:active,
+.frame-scroll button.btn:active,
+.frame-scroll .btn-gold:active,
+.frame-scroll .carte-col:not(.locked):active {
+  transform: translateY(1px) scale(.99);
+}
+
+/* Respect des préférences d'accessibilité et des appareils peu puissants. */
+@media (prefers-reduced-motion: reduce) {
+  .frame-scroll .card,
+  .frame-scroll .card-parchment,
+  .frame-scroll .challenge-card,
+  .frame-scroll .result-card,
+  .frame-scroll .choice-card,
+  .frame-scroll .carte-col,
+  .frame-scroll .btn,
+  .frame-scroll button.btn,
+  .frame-scroll .btn-gold {
+    transition: none !important;
+  }
+}
