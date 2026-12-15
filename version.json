@@ -1,8 +1,9 @@
 {
- "version": "2026-12-15 22:30",
+ "version": "2026-12-15 23:30",
  "nouveautes": [
-  "Décors retravaillés en style fantasy semi-réaliste : matière, lumière des lanternes et profondeur",
-  "Rendu plus léger pour la carte graphique : les effets sont intégrés aux images",
-  "Cache hors ligne actualisé"
+  "Caméra 2,5D façon Blender : les décors prennent du relief (premier plan, marché, château et ciel bougent à des profondeurs différentes)",
+  "Sur PC la caméra suit la souris, sur mobile elle dérive doucement",
+  "Coupure automatique sur les appareils trop justes, et en mode économe",
+  "Décors retravaillés en style fantasy semi-réaliste : matière, lumière des lanternes et profondeur"
  ]
 }

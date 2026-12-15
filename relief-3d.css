@@ -134,6 +134,15 @@
   to   { transform: translate3d(3%, -2%, 0); }
 }
 
+/* ---------- Caméra 2,5D (script p25 en fin d'index.html) ----------
+   Quand la toile WebGL affiche le décor, l'ancien travelling CSS de la
+   couche cachée dessous est arrêté : rien n'est calculé deux fois. */
+html.p25-actif .ff-couche.ff-vu {
+  animation: none !important;
+  transform: none !important;
+  will-change: auto !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   #app *, #ff-voile::after { transition-duration: .01ms !important; animation: none !important; }
 }
