@@ -1,723 +1,139 @@
-/* Fort Énigma — direction artistique fantasy semi-réaliste
-   Couche visuelle additive : aucune modification des mécaniques, contenus ou dimensions.
-   Palette : pierre volcanique, bronze patiné, or chaud et lumière de lanterne. */
+/* ==========================================================
+   Fort Énigma — direction artistique fantasy semi-réaliste
+   Version allégée pour la carte graphique (étape 6).
+
+   Principe : l'étalonnage des décors (micro-contraste, lumière
+   cinéma, halo des lanternes, vignettage) est désormais CUIT dans
+   les images decors/*.webp par outils/etalonner.py. Le navigateur
+   n'a plus aucun filtre plein écran à recalculer à chaque image.
+
+   Règles à respecter pour garder le jeu léger :
+   - aucun `filter`, `backdrop-filter`, `mix-blend-mode` ni flou
+     sur un calque plein écran (#scene, .ff-couche, #ff-voile) ;
+   - aucun fond (background / background-color) sur #scene : il est
+     au-dessus des décors HD et les masquerait ;
+   - les animations d'ambiance n'utilisent que transform et opacity.
+   ========================================================== */
 
 :root {
-  --fe-fantasy-gold: #d7b56b;
-  --fe-fantasy-gold-light: #f5dfaa;
-  --fe-fantasy-bronze: #80613d;
-  --fe-fantasy-ink: #171923;
-  --fe-fantasy-shadow: rgba(0, 0, 0, .48);
-  --fe-fantasy-edge: rgba(226, 190, 117, .52);
+  --fe-gold: #d7b56b;
+  --fe-gold-hot: #f1cf83;
+  --fe-edge: rgba(220, 183, 111, .62);
 }
 
-/* Atmosphère générale : lumière chaude, profondeur froide, grain minéral discret. */
-html body {
-  background-color: #10131b;
-  background-image:
-    radial-gradient(ellipse at 50% 8%, rgba(196, 143, 69, .18), transparent 38%),
-    radial-gradient(ellipse at 8% 52%, rgba(48, 77, 89, .16), transparent 42%),
-    radial-gradient(ellipse at 92% 70%, rgba(104, 51, 35, .13), transparent 40%),
-    linear-gradient(180deg, #171923 0%, #10131b 54%, #090b11 100%);
-}
-
-/* Cartes principales : pierre taillée, liseré bronze et lumière rasante.
-   Ciblage volontairement global pour que les écrans de jeu bénéficient aussi du style. */
+/* ---------- Panneaux : ardoise taillée, liseré bronze ---------- */
 #app > .frame,
 #app .frame-scroll {
-  border-color: var(--fe-fantasy-edge);
-  box-shadow:
-    0 22px 54px rgba(0, 0, 0, .48),
-    0 5px 15px rgba(0, 0, 0, .34),
-    inset 0 1px 0 rgba(255, 239, 199, .17),
-    inset 0 0 0 1px rgba(255, 255, 255, .035),
-    inset 0 -22px 40px rgba(0, 0, 0, .18);
-}
-
-#app > .frame {
-  background-image:
-    radial-gradient(ellipse at 50% 0%, rgba(221, 177, 103, .14), transparent 48%),
-    repeating-linear-gradient( to bottom,
-      rgba(255,255,255,.012) 0px, rgba(255,255,255,.012) 1px,
-      transparent 1px, transparent 4px),
-    linear-gradient(150deg, rgba(255,255,255,.045), transparent 32%, rgba(0,0,0,.16)),
-    linear-gradient(180deg, rgba(43, 42, 51, .985), rgba(17, 19, 28, .99));
-}
-
-/* Titres : gravure dorée avec ombre portée, sans changer police ni dimensions. */
-#app h1, #app h2, #app h3, #app .display, #app .title-xl {
-  text-shadow:
-    0 1px 0 rgba(255, 246, 216, .28),
-    0 2px 0 rgba(111, 77, 42, .72),
-    0 5px 13px rgba(0, 0, 0, .58),
-    0 0 22px rgba(210, 160, 83, .16);
-}
-#app .title-xl {
-  color: #f2dca8;
-}
-
-/* Texte et séparateurs : aspect parchemin et contraste maîtrisé. */
-#app > .frame, #app .frame-scroll {
   color: #eee5d3;
+  background-color: #191923;
+  background-image:
+    radial-gradient(ellipse at 50% -8%, rgba(244, 194, 112, .17), transparent 47%),
+    radial-gradient(ellipse at 100% 82%, rgba(180, 103, 55, .07), transparent 38%),
+    linear-gradient(145deg, #292833 0%, #1c1c27 46%, #11131d 100%);
+  border-color: var(--fe-edge);
+  box-shadow:
+    0 22px 50px rgba(0, 0, 0, .5),
+    inset 0 1px 0 rgba(255, 245, 220, .2),
+    inset 0 -24px 40px rgba(0, 0, 0, .24);
 }
-#app .frame p, #app .frame-scroll p {
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .42);
-}
-#app hr, #app .separator, #app .divider {
-  border-color: rgba(211, 176, 111, .36);
+#app .frame p, #app .frame-scroll p { text-shadow: 0 1px 2px rgba(0, 0, 0, .42); }
+#app hr, #app .separator, #app .divider { border-color: rgba(211, 176, 111, .36); }
+
+/* ---------- Cartes de contenu : surface minérale ---------- */
+#app .card,
+#app .card-parchment,
+#app .challenge-card,
+#app .result-card,
+#app .choice-card,
+#app .carte-col:not(.locked):not(.grande) {
+  border-color: rgba(204, 165, 99, .5);
+  background-image:
+    linear-gradient(135deg, rgba(255, 239, 202, .07), transparent 36%),
+    linear-gradient(180deg, rgba(49, 45, 54, .22), rgba(11, 13, 21, .2));
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, .3),
+    inset 0 1px 0 rgba(255, 244, 214, .15);
 }
 
-/* Boutons : métal patiné, reflet supérieur et profondeur physique. */
-#app .btn, #app button.btn, #app .btn-gold, #app button:not(.plain) {
+/* ---------- Titres : or gravé, sans changer taille ni police ---------- */
+#app h1, #app .title-xl {
+  color: #f4dda9;
+  text-shadow:
+    0 1px 0 rgba(255, 248, 222, .45),
+    0 2px 0 rgba(128, 87, 43, .85),
+    0 6px 16px rgba(0, 0, 0, .6);
+}
+#app h2, #app h3 {
+  text-shadow: 0 1px 0 rgba(255, 242, 209, .22), 0 3px 8px rgba(0, 0, 0, .6);
+}
+
+/* ---------- Boutons : métal patiné ---------- */
+#app .btn, #app .btn-gold, #app .btn-primary {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .48);
   box-shadow:
     0 5px 13px rgba(0, 0, 0, .34),
     inset 0 1px 0 rgba(255, 244, 211, .24),
     inset 0 -2px 0 rgba(0, 0, 0, .22);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .48);
-  transition:
-    transform 180ms ease,
-    box-shadow 180ms ease,
-    filter 180ms ease,
-    border-color 180ms ease;
+  transition: transform 160ms ease, box-shadow 160ms ease;
 }
-#app .btn-gold, #app button.btn-gold {
-  border-color: rgba(231, 197, 125, .9);
-}
-#app #goSolo {
-  border-color: rgba(255, 224, 161, .9);
+#app .btn-gold, #app #goSolo, #app .btn-primary {
+  border-color: rgba(246, 211, 137, .92);
   box-shadow:
-    0 8px 22px rgba(0, 0, 0, .42),
-    0 0 20px rgba(220, 139, 66, .18),
-    inset 0 2px 0 rgba(255, 239, 210, .34),
-    inset 0 -3px 0 rgba(104, 35, 25, .38);
+    0 7px 18px rgba(0, 0, 0, .42),
+    inset 0 2px 0 rgba(255, 246, 218, .4),
+    inset 0 -3px 0 rgba(93, 39, 26, .42);
 }
+#app .btn:active, #app .btn-gold:active { transform: translateY(1px); }
 
-/* Cartes de contenu : bordures bronze, matière minérale et éclairage doux. */
-#app .card,
-#app .card-parchment,
-#app .challenge-card,
-#app .result-card,
-#app .choice-card,
-#app .carte-col:not(.locked):not(.grande),
-.frame-scroll .card,
-.frame-scroll .card-parchment,
-.frame-scroll .challenge-card,
-.frame-scroll .result-card,
-.frame-scroll .choice-card,
-.frame-scroll .carte-col:not(.locked):not(.grande) {
-  border-color: rgba(193, 157, 96, .42);
-  box-shadow:
-    0 8px 20px rgba(0, 0, 0, .28),
-    inset 0 1px 0 rgba(255, 244, 214, .15),
-    inset 0 -12px 24px rgba(0, 0, 0, .10);
-  background-image:
-    linear-gradient(145deg, rgba(255, 255, 255, .055), transparent 45%),
-    linear-gradient(180deg, rgba(38, 37, 45, .12), rgba(0, 0, 0, .10));
-}
-
-/* Décors existants : rehausse la profondeur et les lumières sans remplacer les illustrations. */
-#scene .layer, #scene .celestial, #scene .stone-bridge {
-  filter: saturate(1.06) contrast(1.035);
-}
-#scene .torch-light {
-  box-shadow:
-    0 0 9px 3px rgba(255, 174, 76, .52),
-    0 0 24px 8px rgba(255, 128, 40, .22);
-}
-
-/* Survol 3D uniquement avec souris/stylet : aucun mouvement imposé au tactile. */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  #app .card, #app .card-parchment, #app .challenge-card,
-  #app .result-card, #app .choice-card,
-  #app .carte-col:not(.locked):not(.grande) {
-    transition: transform 220ms cubic-bezier(.2,.7,.25,1), box-shadow 220ms ease, filter 220ms ease;
-    transform-style: preserve-3d;
-  }
-  #app .card:hover, #app .card-parchment:hover, #app .challenge-card:hover,
-  #app .result-card:hover, #app .choice-card:hover,
-  #app .carte-col:not(.locked):not(.grande):hover {
-    transform: translate3d(0, -3px, 5px);
-    box-shadow: 0 13px 28px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,239,199,.22);
-    filter: brightness(1.055) saturate(1.045);
-  }
-  #app .btn:hover, #app button.btn:hover, #app .btn-gold:hover {
-    transform: translateY(-2px);
-    filter: brightness(1.075);
-    box-shadow: 0 10px 22px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,244,205,.3);
-  }
-}
-
-/* Réponse tactile et accessibilité. */
-#app .btn:active, #app button.btn:active, #app .btn-gold:active,
-#app .carte-col:not(.locked):active {
-  transform: translateY(1px) scale(.99);
-}
-@media (prefers-reduced-motion: reduce) {
-  #app *, #scene * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
-}
-
-
-/* ==========================================================
-   ÉTAPE 2 — profondeur cinématographique et matières fantasy
-   Renforce l'atmosphère sans toucher au HTML, aux dimensions
-   ni aux interactions du jeu.
-   ========================================================== */
-
-:root {
-  --fe-gold-hot: #f1cf83;
-  --fe-gold-soft: rgba(241, 207, 131, .24);
-  --fe-stone-deep: #171923;
-  --fe-ember: #e58b48;
-}
-
-/* Le décor gagne en densité : noirs plus profonds, lumières plus chaudes,
-   relief des silhouettes et séparation plus nette des plans. */
-/* Pas de couleur de fond ici : #scene recouvre tout l'écran au-dessus des
-   décors HD (.ff-couche) et les masquerait. */
-#scene {
-  filter: saturate(1.13) contrast(1.075);
-}
-#scene::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background:
-    linear-gradient(180deg, rgba(13, 14, 24, .12) 0%, transparent 24%, transparent 62%, rgba(10, 11, 18, .38) 100%),
-    radial-gradient(ellipse at 50% 42%, transparent 28%, rgba(8, 10, 18, .34) 100%),
-    radial-gradient(ellipse at 50% 12%, rgba(242, 174, 104, .12), transparent 48%);
-  mix-blend-mode: multiply;
-}
-
-/* Silhouettes du décor : contours et ombres plus cinématographiques. */
-#scene .layer,
-#scene .celestial,
-#scene .stone-bridge,
-#scene #globalCastleBg,
-#scene .castle-illustration {
-  filter: saturate(1.12) contrast(1.09) drop-shadow(0 7px 8px rgba(0, 0, 0, .24));
-}
-
-/* Lumière des lanternes et torches : halo chaud à plusieurs profondeurs. */
-#scene .torch-light,
-#scene .lantern-glow,
-#scene .light-glow {
-  filter: brightness(1.18) saturate(1.2);
-  box-shadow:
-    0 0 8px 3px rgba(255, 190, 103, .56),
-    0 0 22px 9px rgba(255, 137, 54, .28),
-    0 0 46px 16px rgba(255, 111, 38, .12);
-}
-
-/* Panneau central : matière ardoise, veinage discret et lumière rasante.
-   Les couches restent des fonds CSS légers, sans image distante. */
-#app > .frame,
-#app .frame-scroll {
-  background-color: #191923;
-  background-image:
-    radial-gradient(ellipse at 50% -8%, rgba(244, 194, 112, .19), transparent 47%),
-    radial-gradient(ellipse at 0% 50%, rgba(111, 133, 154, .075), transparent 42%),
-    radial-gradient(ellipse at 100% 82%, rgba(180, 103, 55, .08), transparent 38%),
-    repeating-linear-gradient(117deg, rgba(255,255,255,.012) 0 1px, transparent 1px 7px),
-    repeating-linear-gradient(17deg, rgba(0,0,0,.025) 0 1px, transparent 1px 9px),
-    linear-gradient(145deg, #292833 0%, #1c1c27 46%, #11131d 100%);
-  border-color: rgba(220, 183, 111, .7);
-  box-shadow:
-    0 24px 60px rgba(0,0,0,.56),
-    0 0 0 1px rgba(255, 229, 174, .08),
-    0 0 34px rgba(196, 143, 75, .10),
-    inset 0 1px 0 rgba(255, 245, 220, .22),
-    inset 0 0 0 2px rgba(0,0,0,.22),
-    inset 0 -28px 46px rgba(0,0,0,.28);
-}
-
-/* Cartes et panneaux secondaires : bords taillés, surface minérale. */
-#app .card,
-#app .card-parchment,
-#app .challenge-card,
-#app .result-card,
-#app .choice-card,
-#app .carte-col:not(.locked):not(.grande),
-#app .panel,
-#app .modal-content,
-#app .menu-panel {
-  background-color: rgba(27, 27, 39, .94);
-  background-image:
-    linear-gradient(135deg, rgba(255, 239, 202, .075), transparent 34%),
-    repeating-linear-gradient(132deg, rgba(255,255,255,.012) 0 1px, transparent 1px 8px),
-    linear-gradient(180deg, rgba(49, 45, 54, .28), rgba(11, 13, 21, .22));
-  border-color: rgba(204, 165, 99, .56);
-  box-shadow:
-    0 12px 26px rgba(0,0,0,.34),
-    0 2px 0 rgba(255, 232, 183, .08) inset,
-    0 0 0 1px rgba(0,0,0,.28),
-    inset 0 -12px 22px rgba(0,0,0,.16);
-}
-
-/* Titres : or ancien plus lumineux, sans augmenter leur taille. */
-#app h1,
-#app .title-xl {
-  color: #f4dda9;
-  text-shadow:
-    0 1px 0 rgba(255,248,222,.48),
-    0 2px 0 rgba(128,87,43,.85),
-    0 4px 0 rgba(55,37,29,.72),
-    0 9px 22px rgba(0,0,0,.62),
-    0 0 30px rgba(245,190,103,.24);
-}
-#app h2,
-#app h3 {
-  text-shadow:
-    0 1px 0 rgba(255,242,209,.25),
-    0 3px 8px rgba(0,0,0,.62),
-    0 0 16px rgba(228,174,99,.13);
-}
-
-/* Or et bronze : liserés plus fins, reflets plus crédibles. */
-#app .btn-gold,
-#app button.btn-gold,
-#app #goSolo,
-#app .btn-primary {
-  border-color: rgba(246, 211, 137, .96);
-  box-shadow:
-    0 7px 18px rgba(0,0,0,.42),
-    0 0 0 1px rgba(255,226,164,.18),
-    0 0 20px rgba(230,161,75,.18),
-    inset 0 2px 0 rgba(255,246,218,.42),
-    inset 0 -3px 0 rgba(93,39,26,.42);
-}
-
-/* Les boutons secondaires évoquent le bronze poli plutôt que le plastique. */
-#app button:not(.plain):not(.btn-primary):not(.btn-gold),
-#app .btn:not(.btn-primary):not(.btn-gold) {
-  border-color: rgba(187, 151, 94, .64);
-  background-image:
-    linear-gradient(180deg, rgba(255,255,255,.09), transparent 48%),
-    linear-gradient(145deg, rgba(65,57,57,.48), rgba(21,22,32,.72));
-}
-
-/* Focus clavier bien visible et cohérent avec la palette. */
 #app button:focus-visible,
 #app a:focus-visible,
 #app [role="button"]:focus-visible {
   outline: 2px solid var(--fe-gold-hot);
   outline-offset: 3px;
-  box-shadow: 0 0 0 5px rgba(241,207,131,.18);
 }
 
-/* Petits écrans : conserver la lisibilité et éviter les filtres coûteux. */
-@media (max-width: 700px) {
-  #scene {
-    filter: saturate(1.09) contrast(1.055);
+/* Survol en relief : souris uniquement (rien sur tactile). */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #app .card, #app .card-parchment, #app .challenge-card,
+  #app .result-card, #app .choice-card,
+  #app .carte-col:not(.locked):not(.grande) {
+    transition: transform 200ms cubic-bezier(.2, .7, .25, 1), box-shadow 200ms ease;
   }
-  #scene::before {
+  #app .card:hover, #app .card-parchment:hover, #app .challenge-card:hover,
+  #app .result-card:hover, #app .choice-card:hover,
+  #app .carte-col:not(.locked):not(.grande):hover {
+    transform: translateY(-3px);
+    box-shadow: 0 13px 28px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 239, 199, .22);
+  }
+  #app .btn:hover, #app .btn-gold:hover { transform: translateY(-2px); }
+}
+
+/* ---------- Ambiance du décor : une seule nappe de brume ----------
+   Dégradés déjà doux (pas de flou), déplacés par transform :
+   la carte graphique ne fait que glisser une texture.
+   PC uniquement, coupée en mode économe et si les animations
+   sont réduites dans le système. */
+@media (min-width: 901px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:not(.ios-ancien):not(.ios-allege):not(.fp-calme) #ff-voile::after {
+    content: "";
+    position: absolute;
+    left: -15%;
+    right: -15%;
+    top: 52%;
+    height: 40%;
+    pointer-events: none;
     background:
-      linear-gradient(180deg, rgba(13,14,24,.08), transparent 30%, rgba(10,11,18,.28)),
-      radial-gradient(ellipse at 50% 40%, transparent 34%, rgba(8,10,18,.28) 100%);
-    mix-blend-mode: normal;
+      radial-gradient(ellipse 40% 30% at 22% 55%, rgba(196, 204, 214, .10), transparent 70%),
+      radial-gradient(ellipse 36% 26% at 74% 45%, rgba(210, 196, 178, .09), transparent 70%);
+    will-change: transform;
+    animation: fe-brume 40s ease-in-out infinite alternate;
   }
 }
+@keyframes fe-brume {
+  from { transform: translate3d(-3%, 0, 0); }
+  to   { transform: translate3d(3%, -2%, 0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  #scene::before { transition: none !important; }
-}
-
-
-/* ==========================================================
-   ÉTAPE 3 — décor semi-réaliste : étalonnage, atmosphère,
-   profondeur des plans et lumière volumétrique.
-   Cible les fonds HD réellement utilisés par FortFond :
-   .ff-couche + le voile d'ambiance placé au-dessus.
-   ========================================================== */
-
-/* Étalonnage de l'illustration de fond : noirs plus riches,
-   hautes lumières préservées et couleurs moins « dessin animé ». */
-.ff-couche {
-  filter: saturate(1.14) contrast(1.12) brightness(.91);
-  transform-origin: 50% 54%;
-  backface-visibility: hidden;
-}
-.ff-couche.ff-vu {
-  filter: saturate(1.17) contrast(1.13) brightness(.94);
-}
-
-/* Voile cinématographique placé entre l'image et l'interface. */
-#ff-voile {
-  z-index: 2 !important;
-  overflow: hidden;
-  isolation: isolate;
-  background:
-    linear-gradient(180deg,
-      rgba(9, 12, 22, .10) 0%,
-      rgba(12, 15, 24, .02) 28%,
-      rgba(8, 11, 19, .10) 54%,
-      rgba(6, 8, 14, .42) 100%),
-    radial-gradient(ellipse 78% 60% at 50% 38%,
-      transparent 42%, rgba(5, 7, 13, .40) 100%);
-}
-
-/* Halo d'horizon : donne une source lumineuse cohérente au décor,
-   comme une lumière de fin de journée derrière les remparts. */
-#ff-voile::before {
-  content: "";
-  position: absolute;
-  inset: -12%;
-  pointer-events: none;
-  z-index: 0;
-  background:
-    radial-gradient(ellipse 42% 23% at 50% 40%,
-      rgba(255, 190, 116, .23), transparent 72%),
-    radial-gradient(ellipse 32% 18% at 17% 48%,
-      rgba(112, 157, 190, .12), transparent 74%),
-    radial-gradient(ellipse 34% 20% at 84% 47%,
-      rgba(194, 119, 78, .13), transparent 74%),
-    linear-gradient(112deg,
-      transparent 28%, rgba(255, 210, 145, .055) 47%,
-      transparent 61%);
-  mix-blend-mode: screen;
-  opacity: .88;
-  animation: fe-horizon-breath 22s ease-in-out infinite alternate;
-}
-
-/* Brume en plusieurs nappes : le fond paraît reculer derrière l'interface.
-   Mouvement très lent, sans particules ni surcharge JavaScript. */
-#ff-voile::after {
-  content: "";
-  position: absolute;
-  inset: 20% -18% -8%;
-  pointer-events: none;
-  z-index: 1;
-  background:
-    radial-gradient(ellipse 58% 17% at 18% 55%,
-      rgba(177, 190, 199, .13), transparent 72%),
-    radial-gradient(ellipse 52% 15% at 76% 48%,
-      rgba(199, 177, 151, .12), transparent 74%),
-    radial-gradient(ellipse 76% 19% at 50% 78%,
-      rgba(166, 177, 190, .10), transparent 76%),
-    linear-gradient(180deg,
-      transparent 0 42%, rgba(180, 185, 193, .055) 61%,
-      transparent 82%);
-  filter: blur(13px);
-  opacity: .72;
-  transform: translate3d(-1.5%, 0, 0) scale(1.03);
-  animation: fe-mist-drift 34s ease-in-out infinite alternate;
-}
-
-@keyframes fe-horizon-breath {
-  from { opacity: .66; transform: scale(1) translateX(-.5%); }
-  to   { opacity: .96; transform: scale(1.045) translateX(.7%); }
-}
-@keyframes fe-mist-drift {
-  from { transform: translate3d(-2%, 0, 0) scale(1.02); }
-  to   { transform: translate3d(2%, -1.2%, 0) scale(1.07); }
-}
-
-/* Les fonds d'accueil gardent leur identité jour/soir/nuit :
-   seule la température de lumière évolue, sans imposer une teinte uniforme. */
-body[data-timephase="jour"] #ff-voile::before {
-  background:
-    radial-gradient(ellipse 44% 24% at 50% 38%, rgba(255, 218, 164, .20), transparent 72%),
-    linear-gradient(112deg, transparent 30%, rgba(255, 230, 190, .045) 50%, transparent 65%);
-}
-body[data-timephase="soir"] #ff-voile::before {
-  background:
-    radial-gradient(ellipse 46% 25% at 50% 42%, rgba(255, 154, 91, .25), transparent 72%),
-    radial-gradient(ellipse 30% 18% at 18% 48%, rgba(106, 133, 178, .12), transparent 74%),
-    linear-gradient(112deg, transparent 30%, rgba(255, 190, 123, .065) 50%, transparent 65%);
-}
-body[data-timephase="nuit"] #ff-voile::before {
-  background:
-    radial-gradient(ellipse 43% 23% at 50% 38%, rgba(139, 165, 211, .15), transparent 72%),
-    radial-gradient(ellipse 30% 18% at 78% 45%, rgba(95, 119, 170, .11), transparent 74%),
-    linear-gradient(112deg, transparent 30%, rgba(185, 205, 235, .045) 50%, transparent 65%);
-}
-
-/* Les univers spéciaux conservent leur palette propre : la brume se teinte
-   légèrement selon l'univers actif, sans altérer les images sources. */
-body[data-universe="atlantide"] #ff-voile::after,
-body[data-universe="jungle"] #ff-voile::after {
-  background:
-    radial-gradient(ellipse 60% 20% at 20% 58%, rgba(77, 185, 183, .16), transparent 72%),
-    radial-gradient(ellipse 58% 18% at 78% 48%, rgba(80, 145, 178, .14), transparent 74%);
-}
-body[data-universe="nordique"] #ff-voile::after,
-body[data-universe="nocturne"] #ff-voile::after {
-  background:
-    radial-gradient(ellipse 58% 18% at 22% 55%, rgba(145, 183, 222, .17), transparent 72%),
-    radial-gradient(ellipse 60% 17% at 78% 48%, rgba(121, 145, 195, .14), transparent 74%);
-}
-body[data-universe="manoir"] #ff-voile::after,
-body[data-universe="crypte"] #ff-voile::after {
-  background:
-    radial-gradient(ellipse 58% 18% at 22% 55%, rgba(151, 119, 173, .14), transparent 72%),
-    radial-gradient(ellipse 60% 17% at 78% 48%, rgba(110, 93, 150, .13), transparent 74%);
-}
-
-/* Les salles gardent le décor visible : les halos restent derrière le panneau. */
-#fp-porte {
-  filter: drop-shadow(0 0 18px rgba(0,0,0,.12));
-}
-
-/* Sur mobile, effets plus légers pour préserver la fluidité. */
-@media (max-width: 700px) {
-  .ff-couche,
-  .ff-couche.ff-vu {
-    filter: saturate(1.10) contrast(1.075) brightness(.96);
-  }
-  #ff-voile::after {
-    filter: blur(9px);
-    opacity: .52;
-    animation-duration: 44s;
-  }
-  #ff-voile::before {
-    animation-duration: 30s;
-  }
-}
-
-/* Accessibilité : arrêt des mouvements d'ambiance si demandé par le système. */
-@media (prefers-reduced-motion: reduce) {
-  #ff-voile::before,
-  #ff-voile::after {
-    animation: none !important;
-    transform: none !important;
-  }
-}
-
-
-
-/* ==========================================================
-   ÉTAPE 4 — profondeur de scène et éclairage directionnel
-   Renforce le décor HD sans remplacer les illustrations,
-   déplacer l'interface ni modifier les mécaniques.
-   ========================================================== */
-
-/* Le fond doit rester lisible : contraste de matière sans écraser
-   les détails sombres ni brûler les fenêtres et les torches. */
-.ff-couche {
-  filter: saturate(1.12) contrast(1.10) brightness(.98) !important;
-  transform-origin: 50% 58%;
-}
-.ff-couche.ff-vu {
-  filter: saturate(1.14) contrast(1.11) brightness(1) !important;
-}
-
-/* Éclairage directionnel : liseré d'horizon et lumière rasante
-   donnent une séparation plus franche entre ciel, fort et premier plan. */
-#ff-voile {
-  background:
-    linear-gradient(180deg,
-      rgba(7, 10, 19, .04) 0%,
-      rgba(10, 13, 22, .015) 32%,
-      rgba(7, 9, 16, .12) 67%,
-      rgba(5, 7, 13, .48) 100%),
-    radial-gradient(ellipse 72% 54% at 50% 34%,
-      transparent 42%, rgba(5, 7, 13, .34) 100%),
-    linear-gradient(90deg,
-      rgba(4, 7, 13, .22), transparent 16%,
-      transparent 84%, rgba(4, 7, 13, .22));
-}
-
-/* Reflets latéraux et rayons très doux, sans simuler de fausses
-   structures sur les bâtiments du décor. */
-#ff-voile::before {
-  background:
-    radial-gradient(ellipse 38% 23% at 50% 38%,
-      rgba(255, 202, 137, .18), transparent 74%),
-    radial-gradient(ellipse 24% 32% at 8% 62%,
-      rgba(104, 151, 185, .10), transparent 78%),
-    radial-gradient(ellipse 24% 30% at 92% 58%,
-      rgba(221, 143, 88, .10), transparent 78%),
-    linear-gradient(108deg,
-      transparent 34%, rgba(255, 225, 180, .045) 49%,
-      transparent 62%);
-  opacity: .9;
-}
-
-/* Brume en profondeur : positionnée dans le tiers inférieur pour
-   donner une échelle au paysage sans voiler les éléments importants. */
-#ff-voile::after {
-  inset: 36% -16% -12%;
-  background:
-    radial-gradient(ellipse 54% 17% at 14% 48%,
-      rgba(190, 202, 211, .13), transparent 74%),
-    radial-gradient(ellipse 58% 16% at 84% 43%,
-      rgba(204, 185, 164, .11), transparent 76%),
-    radial-gradient(ellipse 78% 20% at 50% 82%,
-      rgba(160, 177, 192, .09), transparent 78%);
-  filter: blur(15px);
-  opacity: .62;
-}
-
-/* Caméra : mouvement lent et ample, avec un très léger recentrage.
-   Désactivé sur les appareils économes et si l'utilisateur réduit
-   les animations dans son système. */
-@media (min-width: 701px) and (prefers-reduced-motion: no-preference) {
-  html:not(.ios-ancien) .ff-couche.ff-vu {
-    animation: fe-camera-dolly 58s cubic-bezier(.42,0,.58,1) infinite alternate !important;
-  }
-}
-@keyframes fe-camera-dolly {
-  0%   { transform: scale(1.015) translate3d(0, 0, 0); }
-  100% { transform: scale(1.075) translate3d(-.65%, -.45%, 0); }
-}
-
-/* Les variantes jour/soir/nuit gardent leurs couleurs d'origine. */
-body[data-timephase="jour"] #ff-voile::before {
-  opacity: .72;
-}
-body[data-timephase="soir"] #ff-voile::before {
-  opacity: .96;
-}
-body[data-timephase="nuit"] #ff-voile::before {
-  opacity: .78;
-}
-
-/* Mobile : pas de dolly coûteux, priorité au détail et à la fluidité. */
-@media (max-width: 700px) {
-  .ff-couche,
-  .ff-couche.ff-vu {
-    filter: saturate(1.10) contrast(1.07) brightness(.99) !important;
-  }
-  #ff-voile::after {
-    inset: 44% -12% -8%;
-    filter: blur(10px);
-    opacity: .42;
-    animation: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ff-couche.ff-vu {
-    animation: none !important;
-    transform: none !important;
-  }
-}
-
-
-
-/* ==========================================================
-   ÉTAPE 5 — finition multi-écrans et stabilité du décor
-   Unifie les mouvements de caméra, protège les zones utiles
-   et évite les conflits d'animations entre les étapes 2 à 4.
-   ========================================================== */
-
-/* Une seule animation pilote désormais le travelling du fond :
-   évite que les keyframes de FortFond et du laboratoire se
-   remplacent mutuellement selon l'ordre de chargement. */
-.ff-couche.ff-vu {
-  animation: fe-camera-dolly 58s cubic-bezier(.42, 0, .58, 1) infinite alternate !important;
-  will-change: transform;
-}
-@keyframes fe-camera-dolly {
-  0% {
-    transform: scale(1.015) translate3d(0, 0, 0);
-  }
-  100% {
-    transform: scale(1.075) translate3d(-.65%, -.45%, 0);
-  }
-}
-
-/* Le décor reste plein écran, mais son point d'intérêt est légèrement
-   remonté pour mieux dégager le premier plan et les panneaux de jeu. */
-.ff-couche {
-  background-size: cover !important;
-  background-repeat: no-repeat !important;
-  background-position: 50% 43% !important;
-}
-html.fp-dedans .ff-couche {
-  background-position: 50% 46% !important;
-}
-
-/* La porte graphique doit rester nette au redimensionnement et ne jamais
-   intercepter les gestes de jeu. Le dessin SVG reste vectoriel. */
-#fp-porte {
-  pointer-events: none !important;
-  background-repeat: no-repeat !important;
-  background-position: center top !important;
-  background-size: 100% 100% !important;
-}
-
-/* Contraste adaptatif : on garde une zone centrale plus claire pour le
-   décor, tout en renforçant les bords derrière les panneaux flottants. */
-#ff-voile {
-  background:
-    linear-gradient(180deg,
-      rgba(5, 8, 16, .08) 0%,
-      rgba(5, 8, 16, .015) 30%,
-      rgba(5, 8, 16, .08) 62%,
-      rgba(4, 6, 12, .42) 100%),
-    linear-gradient(90deg,
-      rgba(4, 6, 12, .19), transparent 19%,
-      transparent 81%, rgba(4, 6, 12, .19)),
-    radial-gradient(ellipse 76% 65% at 50% 40%,
-      transparent 45%, rgba(3, 5, 10, .28) 100%);
-}
-
-/* Paysage mobile : cadrage plus horizontal, sans zoom animé gourmand.
-   Portrait : le centre reste dégagé pour la carte principale. */
-@media (max-width: 900px) and (orientation: landscape) {
-  .ff-couche,
-  .ff-couche.ff-vu {
-    background-position: 50% 48% !important;
-    filter: saturate(1.08) contrast(1.06) brightness(1) !important;
-    animation: none !important;
-    transform: scale(1.025) !important;
-  }
-  #ff-voile {
-    background:
-      linear-gradient(180deg,
-        rgba(4, 7, 14, .12), transparent 34%,
-        rgba(4, 7, 14, .30) 100%),
-      linear-gradient(90deg,
-        rgba(4, 7, 14, .20), transparent 22%,
-        transparent 78%, rgba(4, 7, 14, .20));
-  }
-  #fp-porte {
-    opacity: .76;
-  }
-}
-@media (max-width: 700px) and (orientation: portrait) {
-  .ff-couche,
-  .ff-couche.ff-vu {
-    background-position: 50% 44% !important;
-    filter: saturate(1.08) contrast(1.055) brightness(1.015) !important;
-    animation: none !important;
-    transform: none !important;
-  }
-  #ff-voile::before {
-    animation: none !important;
-    opacity: .58;
-  }
-  #ff-voile::after {
-    opacity: .34;
-  }
-  #fp-porte {
-    opacity: .62;
-  }
-}
-
-/* Appareils en mode économe : image stable, aucune couche de flou
-   animée. Les changements de salle gardent leur fondu d'opacité. */
-html.ios-ancien .ff-couche.ff-vu,
-html.ios-allege .ff-couche.ff-vu,
-html.fp-calme .ff-couche.ff-vu {
-  animation: none !important;
-  will-change: auto !important;
-}
-html.ios-ancien #ff-voile::before,
-html.ios-ancien #ff-voile::after,
-html.ios-allege #ff-voile::before,
-html.ios-allege #ff-voile::after {
-  animation: none !important;
-  filter: none !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  .ff-couche,
-  .ff-couche.ff-vu,
-  #fp-porte,
-  #ff-voile::before,
-  #ff-voile::after {
-    animation: none !important;
-    transition-duration: .01ms !important;
-    transform: none !important;
-  }
+  #app *, #ff-voile::after { transition-duration: .01ms !important; animation: none !important; }
 }
