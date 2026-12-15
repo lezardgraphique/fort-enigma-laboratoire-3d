@@ -17,7 +17,8 @@
 // ============================================================
 import { jour, magasin, modifier } from "../lib/vigie.mjs";
 
-export const config = { schedule: "@hourly" };
+// Laboratoire 3D : planification désactivée (cette tâche ne tourne que sur le jeu officiel).
+export const config = {};
 
 const SEUIL_ERREURS = 40;    // incidents / 24 h au-delà desquels on s'inquiète
 const SEUIL_REPETE = 8;      // même incident répété
