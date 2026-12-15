@@ -481,3 +481,112 @@ body[data-universe="crypte"] #ff-voile::after {
     transform: none !important;
   }
 }
+
+
+
+/* ==========================================================
+   ÉTAPE 4 — profondeur de scène et éclairage directionnel
+   Renforce le décor HD sans remplacer les illustrations,
+   déplacer l'interface ni modifier les mécaniques.
+   ========================================================== */
+
+/* Le fond doit rester lisible : contraste de matière sans écraser
+   les détails sombres ni brûler les fenêtres et les torches. */
+.ff-couche {
+  filter: saturate(1.12) contrast(1.10) brightness(.98) !important;
+  transform-origin: 50% 58%;
+}
+.ff-couche.ff-vu {
+  filter: saturate(1.14) contrast(1.11) brightness(1) !important;
+}
+
+/* Éclairage directionnel : liseré d'horizon et lumière rasante
+   donnent une séparation plus franche entre ciel, fort et premier plan. */
+#ff-voile {
+  background:
+    linear-gradient(180deg,
+      rgba(7, 10, 19, .04) 0%,
+      rgba(10, 13, 22, .015) 32%,
+      rgba(7, 9, 16, .12) 67%,
+      rgba(5, 7, 13, .48) 100%),
+    radial-gradient(ellipse 72% 54% at 50% 34%,
+      transparent 42%, rgba(5, 7, 13, .34) 100%),
+    linear-gradient(90deg,
+      rgba(4, 7, 13, .22), transparent 16%,
+      transparent 84%, rgba(4, 7, 13, .22));
+}
+
+/* Reflets latéraux et rayons très doux, sans simuler de fausses
+   structures sur les bâtiments du décor. */
+#ff-voile::before {
+  background:
+    radial-gradient(ellipse 38% 23% at 50% 38%,
+      rgba(255, 202, 137, .18), transparent 74%),
+    radial-gradient(ellipse 24% 32% at 8% 62%,
+      rgba(104, 151, 185, .10), transparent 78%),
+    radial-gradient(ellipse 24% 30% at 92% 58%,
+      rgba(221, 143, 88, .10), transparent 78%),
+    linear-gradient(108deg,
+      transparent 34%, rgba(255, 225, 180, .045) 49%,
+      transparent 62%);
+  opacity: .9;
+}
+
+/* Brume en profondeur : positionnée dans le tiers inférieur pour
+   donner une échelle au paysage sans voiler les éléments importants. */
+#ff-voile::after {
+  inset: 36% -16% -12%;
+  background:
+    radial-gradient(ellipse 54% 17% at 14% 48%,
+      rgba(190, 202, 211, .13), transparent 74%),
+    radial-gradient(ellipse 58% 16% at 84% 43%,
+      rgba(204, 185, 164, .11), transparent 76%),
+    radial-gradient(ellipse 78% 20% at 50% 82%,
+      rgba(160, 177, 192, .09), transparent 78%);
+  filter: blur(15px);
+  opacity: .62;
+}
+
+/* Caméra : mouvement lent et ample, avec un très léger recentrage.
+   Désactivé sur les appareils économes et si l'utilisateur réduit
+   les animations dans son système. */
+@media (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+  html:not(.ios-ancien) .ff-couche.ff-vu {
+    animation: fe-camera-dolly 58s cubic-bezier(.42,0,.58,1) infinite alternate !important;
+  }
+}
+@keyframes fe-camera-dolly {
+  0%   { transform: scale(1.015) translate3d(0, 0, 0); }
+  100% { transform: scale(1.075) translate3d(-.65%, -.45%, 0); }
+}
+
+/* Les variantes jour/soir/nuit gardent leurs couleurs d'origine. */
+body[data-timephase="jour"] #ff-voile::before {
+  opacity: .72;
+}
+body[data-timephase="soir"] #ff-voile::before {
+  opacity: .96;
+}
+body[data-timephase="nuit"] #ff-voile::before {
+  opacity: .78;
+}
+
+/* Mobile : pas de dolly coûteux, priorité au détail et à la fluidité. */
+@media (max-width: 700px) {
+  .ff-couche,
+  .ff-couche.ff-vu {
+    filter: saturate(1.10) contrast(1.07) brightness(.99) !important;
+  }
+  #ff-voile::after {
+    inset: 44% -12% -8%;
+    filter: blur(10px);
+    opacity: .42;
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ff-couche.ff-vu {
+    animation: none !important;
+    transform: none !important;
+  }
+}
