@@ -14,7 +14,7 @@ qui rejoignent aussitôt le jeu.
 
 ## Laboratoire visuel — branche `essais/relief-3d`
 
-La branche de laboratoire conserve les mécaniques et l'interface du jeu tout en faisant évoluer le rendu des décors HD. La feuille `relief-3d.css` ajoute un étalonnage plus cinématographique, un éclairage d'ambiance, une brume de profondeur et un travelling lent sur ordinateur. Les effets sont allégés sur mobile et désactivés lorsque la préférence système de réduction des animations est active. Les images sources, leurs variantes jour/soir/nuit et les compositions portrait/paysage restent pilotées par `FortFond`.
+La branche de laboratoire conserve les mécaniques et l'interface du jeu tout en faisant évoluer le rendu des décors HD. La feuille `relief-3d.css` ajoute un étalonnage plus cinématographique, un éclairage d'ambiance, une brume de profondeur et un travelling lent sur ordinateur. Les effets sont allégés sur mobile et désactivés lorsque la préférence système de réduction des animations est active. Les images sources, leurs variantes jour/soir/nuit et les compositions portrait/paysage restent pilotées par `FortFond`. L'étape 5 unifie le travelling, affine le cadrage selon l'orientation et coupe les animations coûteuses sur mobile ou en mode économe.
 
 Les changements visuels sont isolés de la version principale. Le cache hors ligne est versionné séparément pour que les aperçus de la branche puissent récupérer les mises à jour.
 
