@@ -172,9 +172,10 @@ html body {
 
 /* Le décor gagne en densité : noirs plus profonds, lumières plus chaudes,
    relief des silhouettes et séparation plus nette des plans. */
+/* Pas de couleur de fond ici : #scene recouvre tout l'écran au-dessus des
+   décors HD (.ff-couche) et les masquerait. */
 #scene {
   filter: saturate(1.13) contrast(1.075);
-  background-color: #11131c;
 }
 #scene::before {
   content: "";

@@ -27,7 +27,8 @@
 // ============================================================
 import { magasin } from "../lib/vigie.mjs";
 
-export const config = { schedule: "30 4 * * *" };   // 04:30 UTC = 5 h 30 à Paris (6 h 30 l'été)
+// Laboratoire 3D : planification désactivée (cette tâche ne tourne que sur le jeu officiel).
+export const config = {};
 
 export const FICHIERS = ["index.html", "sw.js", "version.json", "robots.txt", "sitemap.xml", "mentions-legales.html"];
 const DEPOT = "lezardgraphique/fort-enigma";
