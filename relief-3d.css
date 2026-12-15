@@ -22,8 +22,9 @@
 }
 
 /* ---------- Panneaux : ardoise taillée, liseré bronze ---------- */
-#app > .frame,
-#app .frame-scroll {
+/* Le panneau ne s'applique qu'au cadre extérieur : appliqué aussi à
+   .frame-scroll, il dessinait un second panneau à l'intérieur du premier. */
+#app > .frame {
   color: #eee5d3;
   background-color: #191923;
   background-image:
@@ -36,7 +37,7 @@
     inset 0 1px 0 rgba(255, 245, 220, .2),
     inset 0 -24px 40px rgba(0, 0, 0, .24);
 }
-#app .frame p, #app .frame-scroll p { text-shadow: 0 1px 2px rgba(0, 0, 0, .42); }
+#app .frame p { text-shadow: 0 1px 2px rgba(0, 0, 0, .42); }
 #app hr, #app .separator, #app .divider { border-color: rgba(211, 176, 111, .36); }
 
 /* ---------- Cartes de contenu : surface minérale ---------- */
@@ -147,3 +148,49 @@ html.decor-actif .ff-couche.ff-vu {
 @media (prefers-reduced-motion: reduce) {
   #app *, #ff-voile::after { transition-duration: .01ms !important; animation: none !important; }
 }
+
+/* ---------- Cartes de l'accueil : tout tient dans le cadre ----------
+   Avant : sur un écran de 900 px de haut, les boutons du bas (Règles,
+   Légendes, Cartes, café) étaient coupés dans un défilement caché, le
+   texte du haut passait sous les flocons d'angle et « Soirée entre amis »
+   tenait sur trois lignes sur téléphone. */
+body[data-screen="accueil"] #accueilGreeting {
+  padding: 0 28px;                             /* hors des ornements d'angle */
+  text-wrap: balance;
+}
+body[data-screen="accueil"] #goSoiree,
+body[data-screen="accueil"] #goPlateau {
+  padding-right: 32px;
+  text-wrap: balance;
+  line-height: 1.15;
+}
+body[data-screen="accueil"] #goRegles,
+body[data-screen="accueil"] #goLegendes,
+body[data-screen="accueil"] #goTitresGardien,
+body[data-screen="accueil"] #goHistoire,
+body[data-screen="accueil"] #goCartes {
+  padding: 7px 8px;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+@media (min-width: 700px) {
+  body[data-screen="accueil"] #goSoiree,
+  body[data-screen="accueil"] #goPlateau { white-space: nowrap; }
+}
+@media (min-width: 700px) and (max-height: 1000px) {
+  body[data-screen="accueil"] .frame-scroll { gap: 7px; }
+  body[data-screen="accueil"] .fort-embleme { width: 62px !important; }
+  body[data-screen="accueil"] #app h1.title-xl { padding-top: 4px; }
+  body[data-screen="accueil"] .frame-scroll > .btn-row { margin-top: 6px; }
+  body[data-screen="accueil"] .accueil-info-row { margin-top: 0; }
+}
+@media (max-width: 699px) {
+  body[data-screen="accueil"] .frame-scroll { gap: 9px; }
+  body[data-screen="accueil"] #goSoiree,
+  body[data-screen="accueil"] #goPlateau { font-size: .82rem; letter-spacing: .04em; padding-left: 10px; padding-right: 26px; }
+  body[data-screen="accueil"] .soutien-jeu { margin-top: 6px; }
+}
+/* Si le contenu dépasse encore (petits écrans d'ordinateur), le script
+   « ajuste-accueil » réduit légèrement l'échelle des cartes (au plus -28 %)
+   plutôt que de les cacher dans un défilement. */
+body[data-screen="accueil"] .frame-scroll > * { zoom: var(--accueil-zoom, 1); }

@@ -4,7 +4,7 @@
  * par le code : textures de pierre, voûte, torches, autel aux runes, brume.
  * Économies : 30 images/s au plus (cadence donnée par le moteur de décor),
  * ombres calculées une seule fois (le décor ne bouge pas), résolution plafonnée,
- * ombres coupées sur mobile.
+ * ombres et définition réglées par le niveau de qualité du moteur de décor.
  */
 import * as THREE from 'three';
 
@@ -131,16 +131,18 @@ let R = null, scene = null, toile = null, t0 = 0;
 
 function monter(parent, options) {
   const souris = !!(options && options.souris);
+  const ombres = !!(options && options.ombres);
+  const ratio = (options && options.ratio) || 1;
   if (!R) {
-    R = new THREE.WebGLRenderer({ antialias: souris, powerPreference: 'low-power' });
+    R = new THREE.WebGLRenderer({ antialias: souris && ratio > 1, powerPreference: 'low-power' });
     R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 0.85;
     R.outputColorSpace = THREE.SRGBColorSpace;
-    R.shadowMap.enabled = souris; R.shadowMap.type = THREE.PCFSoftShadowMap;
+    R.shadowMap.enabled = ombres; R.shadowMap.type = THREE.PCFSoftShadowMap;
     R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true;   // ombres calculées une fois
     toile = R.domElement; toile.id = 'salle-3d'; toile.setAttribute('aria-hidden', 'true');
     toile.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0;transition:opacity .5s ease';
-    scene = construire(souris);
-    R.setPixelRatio(Math.min(window.devicePixelRatio || 1, souris ? 1.25 : 1));
+    scene = construire(ombres);
+    R.setPixelRatio(ratio < 1 ? ratio : Math.min(window.devicePixelRatio || 1, ratio));
     t0 = performance.now();
   }
   if (toile.parentNode !== parent) parent.insertBefore(toile, parent.firstChild);

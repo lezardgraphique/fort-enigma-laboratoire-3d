@@ -28,7 +28,7 @@ let tropLent = false;
 try { tropLent = sessionStorage.getItem('decor-off') === '1'; } catch (e) {}
 
 function econome() {
-  return tropLent || (mq && mq.matches) || /(^|\s)(ios-ancien|ios-allege|fp-calme)(\s|$)/.test(H.className);
+  return tropLent || niveauVoulu() >= 3 || (mq && mq.matches) || /(^|\s)(ios-ancien|ios-allege|fp-calme)(\s|$)/.test(H.className);
 }
 function nuitOuSoir(nom) {
   return /nuit|soir|nocturne|crypte|pirate|manoir|neon|bibliotheque|laboratoire/.test(nom);
@@ -62,7 +62,7 @@ let profPixels = null, profL = 0, profH = 0;     // carte de profondeur lue sur 
 let objets = [], texturesActuelles = [], aLumieres = false, imgL = 1, imgH = 1;
 let mode3d = false;                               // la crypte est rendue en vraie 3D (salle-3d.js)
 const SALLES_3D = /^crypte_/;                     // décors remplacés par une salle 3D
-function salle3dPermise() { return !W.__decorSans3D; }
+function salle3dPermise() { return !W.__decorSans3D && Q.salle3d; }
 
 function chargerSalle3D() {
   if (W.Salle3D) return Promise.resolve(W.Salle3D);
@@ -77,6 +77,38 @@ function quitter3D() {
   mode3d = false;
 }                                  // enfants HTML de la couche à caler
 const AMPL = souris ? 0.016 : 0.011;              // amplitude en fraction de la largeur
+
+/* ---------- qualité adaptée à la carte graphique ----------
+ * Le niveau suit le palier du moteur du jeu (FortEngine, attribut
+ * data-fx-tier : 0 plein, 1 équilibré, 2 économe, 3 minimal) et la mesure
+ * propre au décor : s'il manque des images, on descend d'un niveau ; si tout
+ * est fluide longtemps, on tente de remonter (deux fois au plus par session).
+ *   0 haute     : 60 images/s, définition jusqu'à ×1,5, ombres dans la salle 3D
+ *   1 équilibrée: 30 images/s, définition ×1,25 (PC) ou ×1 (mobile), 60 % des lucioles
+ *   2 économe   : 30 images/s, définition ×0,75, sans lucioles ni brume, sans 3D
+ *   3 coupé     : décor CSS d'origine */
+const NIVEAUX = [
+  { ips: 60, res: souris ? 1.5 : 1.25, part: 1, brume: true, salle3d: true, ombres: true },
+  { ips: 30, res: souris ? 1.25 : 1, part: 0.6, brume: true, salle3d: true, ombres: false },
+  { ips: 30, res: 0.75, part: 0, brume: false, salle3d: false, ombres: false },
+];
+let niveauMesure = 0, remontees = 0;
+try { niveauMesure = +(sessionStorage.getItem('decor-niveau') || 0) || 0; } catch (e) {}
+function tierJeu() { const v = parseInt(H.getAttribute('data-fx-tier'), 10); return isNaN(v) ? 1 : v; }
+function niveauVoulu() { return Math.min(3, Math.max(niveauMesure, tierJeu())); }
+let niveau = -1, Q = NIVEAUX[1];
+function memoriserNiveau() { try { sessionStorage.setItem('decor-niveau', String(niveauMesure)); } catch (e) {} }
+function appliquerNiveau() {
+  const n = niveauVoulu();
+  if (n === niveau || n >= 3) return;
+  const avant = Q; niveau = n; Q = NIVEAUX[n];
+  if (!app) return;
+  const r = Q.res < 1 ? Q.res : Math.min(W.devicePixelRatio || 1, Q.res);
+  if (app.renderer.resolution !== r) { app.renderer.resolution = r; if (pret && !mode3d) cadrer(true); }
+  brumes.forEach((b) => { b.visible = Q.brume; });
+  // la salle 3D se recrée si elle n'est plus permise ou si les ombres changent
+  if (mode3d && (!Q.salle3d || avant.ombres !== Q.ombres)) { quitter3D(); actuel = ''; demande = ''; pret = false; }
+}
 const FOCALE = 0.6;                               // plan immobile : la place du marché
 
 const VERTEX = `
@@ -116,7 +148,7 @@ async function creer() {
     backgroundAlpha: 0,
     antialias: false,
     autoStart: false,
-    resolution: Math.min(W.devicePixelRatio || 1, souris ? 1.25 : 1),
+    resolution: 1,                  // réglée ensuite par appliquerNiveau()
     autoDensity: true,
     powerPreference: 'low-power',
     width: 2, height: 2,
@@ -206,7 +238,7 @@ async function basculer(info) {
       await new Promise((r) => setTimeout(r, 350));
       if (demande !== info.nom || perdu) return;
       restaurer();
-      salle.monter(info.el, { souris });
+      salle.monter(info.el, { souris, ombres: Q.ombres && souris, ratio: Q.res });
       mode3d = true; actuel = info.nom; pret = true; couche = info.el;
       H.classList.add('decor-actif');
       return;
@@ -294,28 +326,35 @@ function recenserObjets() {
 }
 
 /* ---------- boucle ---------- */
-let mesureN = 0, mesureDebut = 0, pretDepuis = 0, dernierObjets = 0;
+let mesureN = 0, mesureDebut = 0, pretDepuis = 0, dernierObjets = 0, fenetresFluides = 0, dernierRendu = 0;
 function surveiller(t) {
   if (W.__decorSansGardeFou) return;   // essais automatisés uniquement
   if (!pret) { mesureDebut = 0; pretDepuis = 0; return; }
   if (!pretDepuis) pretDepuis = t;
-  if (t - pretDepuis < 2000) return;
+  if (t - pretDepuis < 2000) return;   // laisser le chargement se terminer
   if (!mesureDebut) { mesureDebut = t; mesureN = 0; return; }
   mesureN++;
-  if (t - mesureDebut >= 3000) {
-    if (mesureN / ((t - mesureDebut) / 1000) < 36) {
-      tropLent = true;
-      try { sessionStorage.setItem('decor-off', '1'); } catch (e) {}
+  if (t - mesureDebut < 3000) return;
+  const ips = mesureN / ((t - mesureDebut) / 1000);
+  mesureDebut = t; mesureN = 0;
+  const seuil = Q.ips === 60 ? 50 : 36;
+  if (ips < seuil) {                                  // il manque des images : un cran plus bas
+    niveauMesure = Math.min(3, niveau + 1); fenetresFluides = 0; memoriserNiveau();
+    if (niveauMesure >= 3) tropLent = true;
+  } else if (ips >= 57 && niveauMesure > tierJeu() && remontees < 2) {
+    if (++fenetresFluides >= 4) {                    // 12 s de fluidité : on retente un cran plus haut
+      niveauMesure--; remontees++; fenetresFluides = 0; memoriserNiveau();
     }
-    mesureDebut = t; mesureN = 0;
-  }
+  } else fenetresFluides = 0;
 }
 
 function boucle(t) {
   surveiller(t);
   if (D.hidden || econome() || perdu) { enMarche = false; masquer(); return; }
   requestAnimationFrame(boucle);
-  if (++image & 1) return;                         // 30 images/s
+  appliquerNiveau();
+  if (t - dernierRendu < 1000 / Q.ips - 3) return;  // 60 ou 30 images/s selon le niveau
+  dernierRendu = t;
   const info = coucheVisible();
   if (!info) { if (pret) masquer(); return; }
   if (info.nom !== actuel && info.nom !== demande) { basculer(info); return; }
@@ -327,7 +366,7 @@ function boucle(t) {
   }
   if (mode3d) {
     cam.x += (cible.x - cam.x) * 0.05; cam.y += (cible.y - cam.y) * 0.05;
-    if (info.el !== couche) { couche = info.el; W.Salle3D.monter(couche, { souris }); }
+    if (info.el !== couche) { couche = info.el; W.Salle3D.monter(couche, { souris, ombres: Q.ombres && souris, ratio: Q.res }); }
     W.Salle3D.rendre(t, cam.x, cam.y);
     return;
   }
@@ -360,7 +399,10 @@ function boucle(t) {
 
   // particules : lucioles le soir / la nuit, poussières en suspension le jour
   const cw = cadre.cw, ch = cadre.ch;
-  for (const p of particules.particleChildren) {
+  const nVisibles = Math.round(particules.particleChildren.length * Q.part);
+  for (let i = 0; i < particules.particleChildren.length; i++) {
+    const p = particules.particleChildren[i];
+    if (i >= nVisibles) { p.alpha = 0; continue; }
     p.x += p.vx + Math.sin(s * 0.6 + p.phase) * 0.12;
     p.y += p.vy;
     if (p.y < ch * 0.25 || p.x < -10 || p.x > cw + 10) { p.x = Math.random() * cw; p.y = ch * (0.6 + Math.random() * 0.4); }
@@ -389,12 +431,13 @@ async function lancer() {
     }, { passive: true });
   }
   D.addEventListener('visibilitychange', demarrer);
-  new MutationObserver(demarrer).observe(H, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(demarrer).observe(H, { attributes: true, attributeFilter: ['class', 'data-fx-tier'] });
   if (mq && mq.addEventListener) mq.addEventListener('change', demarrer);
+  appliquerNiveau();
   demarrer();
 }
 
-W.__decorEtat = () => ({ mode3d, moteur: !!app, renderer: app && app.renderer.name, pret, actuel, enMarche, perdu, econome: econome(), objets: objets.length });
+W.__decorEtat = () => ({ niveau, tierJeu: tierJeu(), niveauMesure, mode3d, moteur: !!app, renderer: app && app.renderer.name, pret, actuel, enMarche, perdu, econome: econome(), objets: objets.length });
 
 let essais = 0;
 (function attendre() {
