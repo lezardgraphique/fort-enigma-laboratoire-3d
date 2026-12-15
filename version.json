@@ -1,8 +1,8 @@
 {
- "version": "2026-12-16 00:30",
+ "version": "2026-12-16 09:30",
  "nouveautes": [
+  "La crypte, la prison et le tombeau passent en vraie 3D : voûte de pierre, torches qui vacillent, sol humide et autel aux runes",
   "Nouveau moteur de décor (PixiJS) : relief 2,5D, lanternes qui vacillent, brume et lucioles",
-  "Les objets du décor suivent la profondeur de la scène",
-  "Coupure automatique sur les appareils trop justes, et en mode économe"
+  "Les objets du décor suivent la profondeur de la scène"
  ]
 }

@@ -9,7 +9,9 @@
  *   - lumières qui vacillent : carte des lumières (decors/lumieres/), ajoutée
  *     dans le même shader
  *   - deux nappes de brume et des particules (lucioles, poussières) en sprites
- *   - les objets HTML de la couche suivent la profondeur de leur emplacement.
+ *   - les objets HTML de la couche suivent la profondeur de leur emplacement ;
+ *   - la crypte (et la prison, le tombeau) est rendue en vraie 3D par
+ *     salle-3d.js (Three.js), chargé seulement quand on y entre.
  * Rien n'est redessiné quand rien ne bouge ; 30 images/s au plus.
  * Garde-fou : sous ~36 images/s pendant 3 s, le moteur s'éteint pour la session
  * et le décor CSS d'origine reprend sa place. Coupé aussi en mode économe et si
@@ -57,7 +59,23 @@ let app = null, scene, decor, shader, noir, brumes = [], particules;
 let couche = null, actuel = '', demande = '', pret = false, enMarche = false, perdu = false;
 let cam = { x: 0, y: 0 }, cible = { x: 0, y: 0 }, dernierMouvement = 0, t0 = 0, image = 0;
 let profPixels = null, profL = 0, profH = 0;     // carte de profondeur lue sur le CPU (objets HTML)
-let objets = [], texturesActuelles = [], aLumieres = false, imgL = 1, imgH = 1;                                  // enfants HTML de la couche à caler
+let objets = [], texturesActuelles = [], aLumieres = false, imgL = 1, imgH = 1;
+let mode3d = false;                               // la crypte est rendue en vraie 3D (salle-3d.js)
+const SALLES_3D = /^crypte_/;                     // décors remplacés par une salle 3D
+function salle3dPermise() { return !W.__decorSans3D; }
+
+function chargerSalle3D() {
+  if (W.Salle3D) return Promise.resolve(W.Salle3D);
+  return new Promise((ok, ko) => {
+    const s = D.createElement('script'); s.src = 'salle-3d.js'; s.async = true;
+    s.onload = () => (W.Salle3D ? ok(W.Salle3D) : ko(new Error('salle 3D absente')));
+    s.onerror = ko; D.body.appendChild(s);
+  });
+}
+function quitter3D() {
+  if (mode3d && W.Salle3D) W.Salle3D.demonter();
+  mode3d = false;
+}                                  // enfants HTML de la couche à caler
 const AMPL = souris ? 0.016 : 0.011;              // amplitude en fraction de la largeur
 const FOCALE = 0.6;                               // plan immobile : la place du marché
 
@@ -150,6 +168,7 @@ async function creer() {
 }
 
 function masquer() {
+  quitter3D();
   if (app) app.canvas.style.opacity = '0';
   H.classList.remove('decor-actif');
   pret = false; actuel = ''; demande = '';
@@ -181,6 +200,19 @@ function charger(src) {
 async function basculer(info) {
   demande = info.nom;
   app.canvas.style.opacity = '0';
+  if (SALLES_3D.test(info.nom) && salle3dPermise()) {
+    try {
+      const salle = await chargerSalle3D();
+      await new Promise((r) => setTimeout(r, 350));
+      if (demande !== info.nom || perdu) return;
+      restaurer();
+      salle.monter(info.el, { souris });
+      mode3d = true; actuel = info.nom; pret = true; couche = info.el;
+      H.classList.add('decor-actif');
+      return;
+    } catch (e) { mode3d = false; /* repli : décor peint en 2,5D ci-dessous */ }
+  }
+  quitter3D();
   try {
     const [img, prof, lum] = await Promise.all([
       charger('decors/' + info.nom + '.webp'),
@@ -288,15 +320,22 @@ function boucle(t) {
   if (!info) { if (pret) masquer(); return; }
   if (info.nom !== actuel && info.nom !== demande) { basculer(info); return; }
   if (!pret) return;
+  const s3 = (t - t0) / 1000;
+  if (!souris || t - dernierMouvement > 4000) {
+    cible.x = Math.sin(s3 * 0.21) * 0.75;
+    cible.y = Math.cos(s3 * 0.13) * 0.45;
+  }
+  if (mode3d) {
+    cam.x += (cible.x - cam.x) * 0.05; cam.y += (cible.y - cam.y) * 0.05;
+    if (info.el !== couche) { couche = info.el; W.Salle3D.monter(couche, { souris }); }
+    W.Salle3D.rendre(t, cam.x, cam.y);
+    return;
+  }
   if (info.el !== couche) { couche = info.el; placer(); cadrer(true); recenserObjets(); }
   placer();
   if (cadrer(false) || t - dernierObjets > 2500) { recenserObjets(); dernierObjets = t; }
 
-  const s = (t - t0) / 1000;
-  if (!souris || t - dernierMouvement > 4000) {
-    cible.x = Math.sin(s * 0.21) * 0.75;
-    cible.y = Math.cos(s * 0.13) * 0.45;
-  }
+  const s = s3;
   cam.x += (cible.x - cam.x) * 0.05;
   cam.y += (cible.y - cam.y) * 0.05;
 
@@ -355,7 +394,7 @@ async function lancer() {
   demarrer();
 }
 
-W.__decorEtat = () => ({ moteur: !!app, renderer: app && app.renderer.name, pret, actuel, enMarche, perdu, econome: econome(), objets: objets.length });
+W.__decorEtat = () => ({ mode3d, moteur: !!app, renderer: app && app.renderer.name, pret, actuel, enMarche, perdu, econome: econome(), objets: objets.length });
 
 let essais = 0;
 (function attendre() {
