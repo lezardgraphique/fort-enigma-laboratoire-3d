@@ -8,7 +8,7 @@ name: Vérification du jeu
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, essais/relief-3d]
   pull_request:
   workflow_dispatch:
 
