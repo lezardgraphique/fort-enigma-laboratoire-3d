@@ -1,155 +1,157 @@
-/* Fort Énigma — finition fantasy semi-réaliste
-   Couche additive du laboratoire : conserve les dimensions, le contenu et les interactions.
-   Direction artistique : pierre sombre, métal patiné, or chaud, lumière de lanterne. */
+/* Fort Énigma — direction artistique fantasy semi-réaliste
+   Couche visuelle additive : aucune modification des mécaniques, contenus ou dimensions.
+   Palette : pierre volcanique, bronze patiné, or chaud et lumière de lanterne. */
 
 :root {
-  --fe-relief-shadow: 0 12px 28px rgba(0, 0, 0, .34), 0 2px 7px rgba(0, 0, 0, .24);
-  --fe-relief-highlight: rgba(255, 239, 190, .16);
-  --fe-fantasy-gold: #d8b65b;
-  --fe-fantasy-gold-light: #f5df9a;
-  --fe-fantasy-ink: #171722;
-  --fe-fantasy-wine: #54252b;
+  --fe-fantasy-gold: #d7b56b;
+  --fe-fantasy-gold-light: #f5dfaa;
+  --fe-fantasy-bronze: #80613d;
+  --fe-fantasy-ink: #171923;
+  --fe-fantasy-shadow: rgba(0, 0, 0, .48);
+  --fe-fantasy-edge: rgba(226, 190, 117, .52);
 }
 
-/* Carte principale : profondeur de pierre, liseré métallique et lumière diffuse. */
-body[data-screen="accueil"] #app > .frame {
-  border-color: rgba(216, 182, 91, .76) !important;
-  box-shadow:
-    0 24px 58px rgba(0, 0, 0, .48),
-    0 7px 18px rgba(0, 0, 0, .34),
-    inset 0 1px 0 rgba(255, 238, 190, .18),
-    inset 0 0 0 1px rgba(255, 255, 255, .035),
-    inset 0 -24px 42px rgba(0, 0, 0, .16);
+/* Atmosphère générale : lumière chaude, profondeur froide, grain minéral discret. */
+html body {
+  background-color: #10131b;
   background-image:
-    radial-gradient(ellipse at 50% 0%, rgba(196, 158, 91, .12), transparent 46%),
-    linear-gradient(155deg, rgba(255, 255, 255, .035), transparent 28%, rgba(0, 0, 0, .12)),
-    linear-gradient(180deg, rgba(39, 37, 49, .985), rgba(19, 19, 29, .99)) !important;
+    radial-gradient(ellipse at 50% 8%, rgba(196, 143, 69, .18), transparent 38%),
+    radial-gradient(ellipse at 8% 52%, rgba(48, 77, 89, .16), transparent 42%),
+    radial-gradient(ellipse at 92% 70%, rgba(104, 51, 35, .13), transparent 40%),
+    linear-gradient(180deg, #171923 0%, #10131b 54%, #090b11 100%);
 }
 
-/* Titre : dorure plus matérielle, sans changer la police ni sa taille. */
-body[data-screen="accueil"] #app .title-xl {
-  color: #f4dca0;
+/* Cartes principales : pierre taillée, liseré bronze et lumière rasante.
+   Ciblage volontairement global pour que les écrans de jeu bénéficient aussi du style. */
+#app > .frame,
+#app .frame-scroll {
+  border-color: var(--fe-fantasy-edge);
+  box-shadow:
+    0 22px 54px rgba(0, 0, 0, .48),
+    0 5px 15px rgba(0, 0, 0, .34),
+    inset 0 1px 0 rgba(255, 239, 199, .17),
+    inset 0 0 0 1px rgba(255, 255, 255, .035),
+    inset 0 -22px 40px rgba(0, 0, 0, .18);
+}
+
+#app > .frame {
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(221, 177, 103, .14), transparent 48%),
+    repeating-linear-gradient( to bottom,
+      rgba(255,255,255,.012) 0px, rgba(255,255,255,.012) 1px,
+      transparent 1px, transparent 4px),
+    linear-gradient(150deg, rgba(255,255,255,.045), transparent 32%, rgba(0,0,0,.16)),
+    linear-gradient(180deg, rgba(43, 42, 51, .985), rgba(17, 19, 28, .99));
+}
+
+/* Titres : gravure dorée avec ombre portée, sans changer police ni dimensions. */
+#app h1, #app h2, #app h3, #app .display, #app .title-xl {
   text-shadow:
-    0 1px 0 rgba(255, 248, 215, .34),
-    0 2px 0 rgba(112, 75, 35, .72),
-    0 5px 16px rgba(219, 154, 67, .22),
-    0 12px 28px rgba(0, 0, 0, .42);
+    0 1px 0 rgba(255, 246, 216, .28),
+    0 2px 0 rgba(111, 77, 42, .72),
+    0 5px 13px rgba(0, 0, 0, .58),
+    0 0 22px rgba(210, 160, 83, .16);
+}
+#app .title-xl {
+  color: #f2dca8;
 }
 
-/* Filets et textes d'ambiance : contraste doux, teinte parchemin. */
-body[data-screen="accueil"] #app .frame {
-  color: #eee3ce;
+/* Texte et séparateurs : aspect parchemin et contraste maîtrisé. */
+#app > .frame, #app .frame-scroll {
+  color: #eee5d3;
 }
-body[data-screen="accueil"] #app .frame p {
+#app .frame p, #app .frame-scroll p {
   text-shadow: 0 1px 2px rgba(0, 0, 0, .42);
 }
+#app hr, #app .separator, #app .divider {
+  border-color: rgba(211, 176, 111, .36);
+}
 
-/* Boutons : volume et reflets métalliques. Le bouton solo garde son rouge distinctif. */
-body[data-screen="accueil"] #app .btn,
-body[data-screen="accueil"] #app button.btn,
-body[data-screen="accueil"] #app .btn-gold {
+/* Boutons : métal patiné, reflet supérieur et profondeur physique. */
+#app .btn, #app button.btn, #app .btn-gold, #app button:not(.plain) {
   box-shadow:
-    0 5px 12px rgba(0, 0, 0, .28),
-    inset 0 1px 0 rgba(255, 244, 205, .2),
-    inset 0 -2px 0 rgba(0, 0, 0, .18);
-  text-shadow: 0 1px 1px rgba(0, 0, 0, .38);
+    0 5px 13px rgba(0, 0, 0, .34),
+    inset 0 1px 0 rgba(255, 244, 211, .24),
+    inset 0 -2px 0 rgba(0, 0, 0, .22);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .48);
   transition:
     transform 180ms ease,
     box-shadow 180ms ease,
-    filter 180ms ease;
+    filter 180ms ease,
+    border-color 180ms ease;
 }
-body[data-screen="accueil"] #app #goSolo {
-  border-color: rgba(255, 226, 164, .88);
+#app .btn-gold, #app button.btn-gold {
+  border-color: rgba(231, 197, 125, .9);
+}
+#app #goSolo {
+  border-color: rgba(255, 224, 161, .9);
   box-shadow:
-    0 8px 20px rgba(0, 0, 0, .34),
-    0 0 18px rgba(217, 105, 63, .16),
-    inset 0 2px 0 rgba(255, 238, 210, .34),
-    inset 0 -3px 0 rgba(113, 24, 19, .34);
-}
-body[data-screen="accueil"] #app .btn-gold {
-  border-color: rgba(226, 194, 111, .88);
+    0 8px 22px rgba(0, 0, 0, .42),
+    0 0 20px rgba(220, 139, 66, .18),
+    inset 0 2px 0 rgba(255, 239, 210, .34),
+    inset 0 -3px 0 rgba(104, 35, 25, .38);
 }
 
-/* Contrôles secondaires : finition bronze, sans modifier leur géométrie. */
-body[data-screen="accueil"] #app .btn:not(#goSolo),
-body[data-screen="accueil"] #app button.btn:not(#goSolo) {
-  border-color: rgba(190, 157, 91, .58);
-}
-
-/* Les panneaux de jeu reprennent la même matière, en restant sobres. */
+/* Cartes de contenu : bordures bronze, matière minérale et éclairage doux. */
+#app .card,
+#app .card-parchment,
+#app .challenge-card,
+#app .result-card,
+#app .choice-card,
+#app .carte-col:not(.locked):not(.grande),
 .frame-scroll .card,
 .frame-scroll .card-parchment,
 .frame-scroll .challenge-card,
 .frame-scroll .result-card,
 .frame-scroll .choice-card,
 .frame-scroll .carte-col:not(.locked):not(.grande) {
+  border-color: rgba(193, 157, 96, .42);
   box-shadow:
-    0 7px 18px rgba(0, 0, 0, .24),
-    inset 0 1px 0 rgba(255, 245, 215, .12);
+    0 8px 20px rgba(0, 0, 0, .28),
+    inset 0 1px 0 rgba(255, 244, 214, .15),
+    inset 0 -12px 24px rgba(0, 0, 0, .10);
   background-image:
-    linear-gradient(145deg, rgba(255, 255, 255, .035), transparent 42%),
-    linear-gradient(180deg, rgba(28, 29, 40, .12), rgba(0, 0, 0, .08));
+    linear-gradient(145deg, rgba(255, 255, 255, .055), transparent 45%),
+    linear-gradient(180deg, rgba(38, 37, 45, .12), rgba(0, 0, 0, .10));
 }
 
-/* Relief interactif réservé aux appareils disposant d'un vrai survol. */
+/* Décors existants : rehausse la profondeur et les lumières sans remplacer les illustrations. */
+#scene .layer, #scene .celestial, #scene .stone-bridge {
+  filter: saturate(1.06) contrast(1.035);
+}
+#scene .torch-light {
+  box-shadow:
+    0 0 9px 3px rgba(255, 174, 76, .52),
+    0 0 24px 8px rgba(255, 128, 40, .22);
+}
+
+/* Survol 3D uniquement avec souris/stylet : aucun mouvement imposé au tactile. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .frame-scroll .card,
-  .frame-scroll .card-parchment,
-  .frame-scroll .challenge-card,
-  .frame-scroll .result-card,
-  .frame-scroll .choice-card,
-  .frame-scroll .carte-col:not(.locked):not(.grande) {
-    transition:
-      transform 220ms cubic-bezier(.2, .7, .25, 1),
-      box-shadow 220ms ease,
-      border-color 220ms ease,
-      filter 220ms ease;
+  #app .card, #app .card-parchment, #app .challenge-card,
+  #app .result-card, #app .choice-card,
+  #app .carte-col:not(.locked):not(.grande) {
+    transition: transform 220ms cubic-bezier(.2,.7,.25,1), box-shadow 220ms ease, filter 220ms ease;
     transform-style: preserve-3d;
   }
-
-  .frame-scroll .card:hover,
-  .frame-scroll .card-parchment:hover,
-  .frame-scroll .challenge-card:hover,
-  .frame-scroll .result-card:hover,
-  .frame-scroll .choice-card:hover,
-  .frame-scroll .carte-col:not(.locked):not(.grande):hover {
-    transform: translate3d(0, -2px, 5px);
-    box-shadow: var(--fe-relief-shadow), inset 0 1px 0 var(--fe-relief-highlight);
-    filter: brightness(1.045) saturate(1.025);
+  #app .card:hover, #app .card-parchment:hover, #app .challenge-card:hover,
+  #app .result-card:hover, #app .choice-card:hover,
+  #app .carte-col:not(.locked):not(.grande):hover {
+    transform: translate3d(0, -3px, 5px);
+    box-shadow: 0 13px 28px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,239,199,.22);
+    filter: brightness(1.055) saturate(1.045);
   }
-
-  .frame-scroll .btn:hover,
-  .frame-scroll button.btn:hover,
-  .frame-scroll .btn-gold:hover {
+  #app .btn:hover, #app button.btn:hover, #app .btn-gold:hover {
     transform: translateY(-2px);
-    filter: brightness(1.07);
-    box-shadow:
-      0 9px 20px rgba(0, 0, 0, .34),
-      inset 0 1px 0 rgba(255, 244, 205, .26),
-      inset 0 -2px 0 rgba(0, 0, 0, .16);
+    filter: brightness(1.075);
+    box-shadow: 0 10px 22px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,244,205,.3);
   }
 }
 
-/* Pression tactile : réponse brève, sans animation permanente. */
-.frame-scroll .btn:active,
-.frame-scroll button.btn:active,
-.frame-scroll .btn-gold:active,
-.frame-scroll .carte-col:not(.locked):active {
+/* Réponse tactile et accessibilité. */
+#app .btn:active, #app button.btn:active, #app .btn-gold:active,
+#app .carte-col:not(.locked):active {
   transform: translateY(1px) scale(.99);
-  filter: brightness(.98);
 }
-
-/* Accessibilité : animations désactivées si l'utilisateur le demande. */
 @media (prefers-reduced-motion: reduce) {
-  .frame-scroll .card,
-  .frame-scroll .card-parchment,
-  .frame-scroll .challenge-card,
-  .frame-scroll .result-card,
-  .frame-scroll .choice-card,
-  .frame-scroll .carte-col,
-  .frame-scroll .btn,
-  .frame-scroll button.btn,
-  .frame-scroll .btn-gold {
-    transition: none !important;
-  }
+  #app *, #scene * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
