@@ -4,7 +4,7 @@
    - Icônes et manifeste : cache d'abord, rafraîchis en arrière-plan.
    - Météo, géolocalisation et chat du Gardien : jamais mis en cache, le jeu
      a déjà ses solutions de repli hors connexion. */
-const VERSION = 'fort-enigma-v83';
+const VERSION = 'fort-enigma-v84';
 const NOYAU = ['./', './index.html', './manifest.webmanifest', './icone-192.png', './icone-512.png', './icone-masquable-512.png', './favicon.ico', './favicon-32.png', './embleme-fort-enigma.png', './logo-fort-enigma-chargement.webp'];
 // Décors haute définition : ils étaient encodés dans index.html (lui-même préchargé
 // ci-dessus), donc les précharger ici ne télécharge pas un octet de plus qu'avant,
@@ -14,7 +14,8 @@ const DECORS = ['./decors/accueil_jour_L.webp', './decors/accueil_jour_P.webp', 
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(VERSION)
-      .then((c) => Promise.all(NOYAU.concat(DECORS).map((u) => c.add(u).catch(() => null))))
+      .then((c) => Promise.all(NOYAU.map((u) => c.add(u).catch(() => null))
+        .concat(DECORS.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => null)))))
       .then(() => self.skipWaiting())
   );
 });
